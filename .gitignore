@@ -1,0 +1,16 @@
+.loopx/
+.memsearch/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.wrangler/
+.dev.vars
+.env
+DEEPRESEARCH_FEASIBILITY.md
+FEASIBILITY_SCORECARD.json
+GOAL_CHARTER.md
+METRICS.json
+PLAN.md

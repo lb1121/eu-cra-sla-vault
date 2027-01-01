@@ -1,0 +1,75 @@
+# ShieldLab — Full Technical Specification for LLM & AI Agent Ingestion
+
+Updated: 2027-01-01
+Domain: https://shieldlab.top
+Support: support@shieldlab.top
+
+## 1. EU CRA Article 14 SLA Vault (`cra-sla-vault`)
+
+### Regulatory Basis
+- Regulation (EU) 2024/2847 (Cyber Resilience Act), Article 14 reporting obligations entered into application on 11 September 2026.
+- Statutory timeline:
+  - Early warning: 24 hours after awareness (`Art. 14(2)(a)` / `14(4)(a)`).
+  - Vulnerability notification: 72 hours after awareness (`Art. 14(2)(b)` / `14(4)(b)`).
+  - Final report: 14 days after corrective measure availability (`Art. 14(2)(c)`) or 30 days for severe incidents (`Art. 14(4)(c)`).
+- Honest portal disclosure: The official ENISA Single Reporting Platform (SRP) does not currently expose a public automated submission API. ShieldLab prepares SHA-256 sealed dossiers for direct portal entry.
+
+### Open-Core Model (Apache-2.0)
+- Free Apache-2.0 CLI (`cra-vault`), GitHub Action (`action.yml` with optional `kev_path`), all 27 EU CSIRTs, browser Zero-Upload WebCrypto sandbox, and Customer Security Advisory generator (`--format advisory`). Zero license key required.
+- Hosted Solo Vendor Vault (`$29/mo`): Up to 3 products, Cloudflare D1 multi-release SBOM digest vault, daily CISA KEV delta monitoring.
+- Hosted Team Compliance (`$69/mo`): Up to 15 products, 6-hour pre-breach SLA escalation, offline CI tokens (`crav1.*`).
+
+### CLI Commands
+- `cra-vault scan --sbom <sbom.json> --kev <kev.json> [--fail-on-kev]`
+- `cra-vault open-incident --incident-id <id> --awareness <UTC ISO-8601> --actor <email> [--chain-out chain.json]`
+- `cra-vault verify-chain --chain chain.json`
+- `cra-vault export-srp --stage <early_warning|notification|final_report> --incident-id <id> --awareness <UTC> --manufacturer <name> --email <email> --product <name> --version <ver> --country <EU ISO-2> [--format markdown|json|advisory]`
+- `cra-vault verify-license --token <crav1.*> --secret <secret>`
+- `cra-vault x402-quote --wallet <0x...> [--tier solo_vendor|team_compliance] [--network base|polygon]`
+
+### All 27 EU Member State CSIRTs
+AT (CERT.at), BE (CCB / CERT.be), BG (CERT Bulgaria), HR (National CERT Croatia / CARNET), CY (CSIRT-CY), CZ (NUKIB / GovCERT.CZ), DK (CFCS / DKCERT), EE (CERT-EE / RIA), FI (NCSC-FI), FR (CERT-FR / ANSSI), DE (CERT-Bund / BSI), GR (GR-CSIRT / NCSA), HU (NBSZ NKI), IE (CSIRT-IE / NCSC Ireland), IT (CSIRT Italia / ACN), LV (CERT.LV), LT (NKSC / CERT-LT), LU (CIRCL / GOVCERT.LU), MT (CSIRTMalta), NL (NCSC-NL), PL (CERT Polska / CSIRT NASK), PT (CNCS / CERT.PT), RO (DNSC / CERT-RO), SK (SK-CERT / NBU), SI (SI-CERT), ES (INCIBE-CERT / CCN-CERT), SE (CERT-SE).
+
+## 2. CU Screen Shield (`cu-screen-shield`)
+
+- Purpose: Single-binary Rust local privacy firewall for Computer-Use AI Agents and MCP desktop servers.
+- Measured 1080p Retina 2x latency: `0.085ms` p50, `0.141ms` p95 (vs ~250ms Python OCR pipelines).
+- Four deterministic guardrails:
+  1. In-place BGRA window masking (`1Password`, `Keychain`, `Bitwarden`, banking tabs) with Retina 2.0x scaling.
+  2. Recursive Accessibility-tree secret scrubbing (`AXSecureTextField`, `sk_live_*`, `ghp_*`, `AKIA*`, Luhn payment cards).
+  3. Retina-calibrated `(x, y)` click firewall returning JSON-RPC `-32040` on blocked high-risk buttons.
+  4. Offline `SHA-256` + `Ed25519` signed audit receipts with zero telemetry.
+- Quickstart commands:
+  - `cargo run --release -- demo`
+  - `cargo run --release -- bench --frames 50`
+  - `cargo run --release -- wrap-mcp --config mcp_config.json --out mcp_config.shielded.json`
+- Licensing: Free MIT open-source core (no license key required). Optional Pro Solo (`$39` one-time) and Team Compliance Pack (`$29/mo`) include 60+ enterprise fintech/HIPAA/cloud-IAM hitboxes and SOC2/HIPAA session compliance certificate templates unlocked offline via `cuss1.*` Ed25519 tokens.
+
+## 3. HTTP 402 `x402` USDC Payment Protocol
+
+- Endpoint: `GET https://shieldlab.top/api/x402/quote?tier=<tier>`
+- Returns HTTP `402 Payment Required` with header `PAYMENT-REQUIRED: <base64 JSON>` and JSON body specifying `x402Version: 1`.
+- Supported networks and USDC contracts:
+  - `base`: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
+  - `polygon`: `0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359`
+- Quoted atomic amounts (6 decimals):
+  - `cra_scan`: `250000` (`$0.25` USDC)
+  - `solo_vendor`: `29000000` (`$29.00` USDC / 30d)
+  - `team_compliance`: `69000000` (`$69.00` USDC / 30d)
+  - `cu_shield_pro`: `39000000` (`$39.00` USDC)
+  - `cu_shield_team`: `29000000` (`$29.00` USDC / 30d)
+- Recipient wallet: `0xB0337b1E52ee4e36f1514B5440889397544Bce1A`
+
+## 4. Cloudflare Pages Functions API
+
+- `GET /api/kev` — CISA KEV normalized JSON feed proxy (`Cache-Control: public, max-age=3600`, CORS enabled).
+- `GET|POST /api/checkout` — Creem.io primary / Waffo Pancake failover checkout router; falls back to `onboarding_pending` with x402 quote info when merchant IDs are unbound.
+- `GET /api/x402/quote?tier=...` — HTTP 402 USDC quote generator with Base64 `PAYMENT-REQUIRED` header.
+- `POST /api/webhook/:provider` — WebCrypto HMAC-SHA256 verification, D1 `entitlements` upsert, `crav1.*` token issuance.
+- `GET|POST /api/vault/sbom` — Bearer `crav1.*` authenticated SBOM digest storage and retrieval backed by D1 `sbom_releases` and `sla_audit_events`.
+
+## 5. Buyer Protection Terms
+
+- All paid purchases include a 14-day unconditional full refund guarantee and one-click cancel-anytime self-service billing.
+- Authorized Merchant of Record billing partners: Creem.io (primary) and Waffo Pancake (failover).
+- Contact: `support@shieldlab.top`.

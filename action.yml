@@ -1,0 +1,106 @@
+name: "EU CRA Article 14 CycloneDX-KEV Check"
+description: "Match shipped CycloneDX 1.5/1.6 SBOMs against CISA KEV active exploitation and flag Regulation (EU) 2024/2847 Article 14 24h reporting triggers."
+author: "ShieldLab"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  sbom_path:
+    description: "Path to CycloneDX 1.5/1.6 SBOM JSON file"
+    required: true
+  kev_path:
+    description: "Optional local path to CISA KEV catalog JSON snapshot (auto-downloaded if omitted)"
+    required: false
+    default: ""
+  kev_feed_url:
+    description: "Upstream CISA KEV JSON feed URL used when kev_path is omitted"
+    required: false
+    default: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+  fail_on_kev:
+    description: "Exit non-zero when an actively exploited vulnerability is matched"
+    required: false
+    default: "true"
+  vault_token:
+    description: "Optional ShieldLab hosted vault Bearer token (crav1.*) for archiving SBOM digests on release"
+    required: false
+    default: ""
+  vault_endpoint:
+    description: "Optional ShieldLab vault SBOM endpoint URL"
+    required: false
+    default: "https://shieldlab.top/api/vault/sbom"
+
+outputs:
+  cra_article_14_triggered:
+    description: "true when at least one shipped component matches CISA KEV"
+    value: ${{ steps.cra_scan.outputs.triggered }}
+  match_count:
+    description: "Number of matched actively exploited vulnerabilities"
+    value: ${{ steps.cra_scan.outputs.match_count }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Run CRA Article 14 SBOM-KEV Scan
+      id: cra_scan
+      shell: bash
+      env:
+        INPUT_SBOM: ${{ inputs.sbom_path }}
+        INPUT_KEV: ${{ inputs.kev_path }}
+        INPUT_KEV_URL: ${{ inputs.kev_feed_url }}
+        INPUT_FAIL: ${{ inputs.fail_on_kev }}
+        INPUT_VAULT_TOKEN: ${{ inputs.vault_token }}
+        INPUT_VAULT_ENDPOINT: ${{ inputs.vault_endpoint }}
+      run: |
+        set -euo pipefail
+        export PYTHONPATH="${GITHUB_ACTION_PATH}/src:${PYTHONPATH:-}"
+        KEV_FILE="${INPUT_KEV}"
+        if [ -z "${KEV_FILE}" ]; then
+          KEV_FILE="/tmp/cisa_kev_feed.json"
+          FEED_URL="${CISA_KEV_FEED_URL:-${INPUT_KEV_URL}}"
+          curl -fsSL "${FEED_URL}" -o "${KEV_FILE}"
+        fi
+        EXTRA_FLAG=""
+        if [ "${INPUT_FAIL}" = "true" ]; then
+          EXTRA_FLAG="--fail-on-kev"
+        fi
+        set +e
+        OUT_JSON=$(python3 -m cra_sla_vault.cli scan --sbom "${INPUT_SBOM}" --kev "${KEV_FILE}" ${EXTRA_FLAG})
+        RC=$?
+        set -e
+        echo "${OUT_JSON}"
+        TRIGGERED=$(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(str(d["cra_article_14_triggered"]).lower())' <<< "${OUT_JSON}")
+        COUNT=$(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(d["match_count"])' <<< "${OUT_JSON}")
+        echo "triggered=${TRIGGERED}" >> "${GITHUB_OUTPUT}"
+        echo "match_count=${COUNT}" >> "${GITHUB_OUTPUT}"
+
+        if [ -n "${INPUT_VAULT_TOKEN}" ] && [ -n "${INPUT_VAULT_ENDPOINT}" ]; then
+          ARCHIVE_BODY=$(python3 - "${INPUT_SBOM}" <<'PY'
+        import hashlib, json, pathlib, sys, time
+        raw = pathlib.Path(sys.argv[1]).read_bytes()
+        doc = json.loads(raw.decode("utf-8"))
+        meta = (doc.get("metadata") or {}).get("component") or {}
+        print(json.dumps({
+            "release_id": f"gh-{int(time.time())}",
+            "product_name": meta.get("name") or pathlib.Path(sys.argv[1]).stem,
+            "product_version": meta.get("version") or "unknown",
+            "cyclonedx_sha256": hashlib.sha256(raw).hexdigest(),
+            "component_count": len(doc.get("components") or []),
+        }))
+        PY
+          )
+          curl -fsSL -X POST "${INPUT_VAULT_ENDPOINT}" \
+            -H "Authorization: Bearer ${INPUT_VAULT_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "${ARCHIVE_BODY}" >/dev/null || echo "::warning::Optional ShieldLab vault digest archive skipped."
+        fi
+
+        if [ "${RC}" -ne 0 ]; then
+          echo "::error::Regulation (EU) 2024/2847 Art. 14 Triggered (${COUNT} KEV matches). Start your 24h SHA-256 SLA clock & export pre-filled ENISA SRP packets with cra-vault."
+          exit "${RC}"
+        fi

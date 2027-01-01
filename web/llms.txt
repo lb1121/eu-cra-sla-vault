@@ -1,0 +1,23 @@
+# ShieldLab
+
+> Deterministic EU CRA Article 14 SLA Vault and Sub-1ms Rust Computer-Use Privacy Firewall for engineering teams and autonomous AI agents.
+
+ShieldLab builds zero-upload, open-core security compliance tools for EU Cyber Resilience Act (Regulation (EU) 2024/2847) reporting and local Computer-Use AI agent guardrails. All CLI and open-source cores work offline without license keys. Optional hosted vault retention and enterprise policy packs accept card billing through Creem.io / Waffo Pancake or automated HTTP 402 x402 USDC payments.
+
+## Products
+
+- [CRA SLA Vault](https://shieldlab.top/): Zero-upload CycloneDX 1.5/1.6 SBOM matcher, 36+ CISA KEV snapshot, live KEV sync, 24h/72h/14d SHA-256 SLA clocks, Customer Security Advisory export, and ENISA SRP dossier builder for all 27 EU Member State CSIRTs.
+- [CU Screen Shield](https://shieldlab.top/cu-screen-shield.html): Sub-1ms (0.141ms p95) Rust BGRA window redactor, Accessibility-tree secret scrubber, Retina 2x click firewall, and one-command wrap-mcp interceptor with offline Ed25519 audit receipts.
+
+## Legal & Buyer Protection
+
+- [Terms of Service](https://shieldlab.top/terms.html): B2B service scope, authorized Merchant of Record billing terms, cancel-anytime rules, and engineering non-API disclosure for the ENISA SRP portal.
+- [Privacy Policy](https://shieldlab.top/privacy.html): Zero-upload browser WebCrypto architecture, minimal account metadata storage, PCI-DSS checkout handling, and GDPR export or deletion rights.
+- [14-Day Refund Policy](https://shieldlab.top/refund.html): Unconditional 14-day full refund guarantee and one-click self-service cancellation policy covering all paid plans.
+
+## Agentic Payment & API Endpoints
+
+- [Live CISA KEV Proxy](https://shieldlab.top/api/kev): Edge-cached normalized JSON mirror of the official CISA Known Exploited Vulnerabilities catalog with CORS headers.
+- [x402 USDC Quote Endpoint](https://shieldlab.top/api/x402/quote): Returns HTTP 402 with Base64 PAYMENT-REQUIRED headers quoting USDC on Base and Polygon for cra_scan ($0.25), solo_vendor ($29), team_compliance ($69), and cu_shield_pro ($39).
+- [Checkout Router](https://shieldlab.top/api/checkout): Routes card subscriptions to Creem.io or Waffo Pancake, or falls back cleanly to x402 USDC instructions and support@shieldlab.top onboarding.
+- [Full LLM Specification](https://shieldlab.top/llms-full.txt): Complete technical reference of CLI flags, 27 EU CSIRTs, x402 protocol headers, D1 vault endpoints, and wrap-mcp commands.

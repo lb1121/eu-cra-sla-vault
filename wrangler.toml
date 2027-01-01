@@ -1,0 +1,23 @@
+name = "cra-sla-vault"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "web"
+
+[[d1_databases]]
+binding = "CRA_VAULT_DB"
+database_name = "cra_sla_vault_prod"
+database_id = "REPLACE_ON_CLOUDFLARE_D1_CREATE"
+
+[vars]
+APP_ENV = "production"
+PRIMARY_MOR_PROVIDER = "creem"
+FAILOVER_MOR_PROVIDER = "waffo_pancake"
+REFUND_WINDOW_DAYS = "14"
+
+# Secrets configured via `wrangler secret put`:
+# - CREEM_WEBHOOK_SECRET
+# - WAFFO_WEBHOOK_SECRET
+# - OFFLINE_TOKEN_SIGNING_SECRET
+
+MERCHANT_DOMAIN = "shieldlab.top"
+SUPPORT_EMAIL = "support@shieldlab.top"
+X402_RECIPIENT_WALLET = "0xB0337b1E52ee4e36f1514B5440889397544Bce1A"

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — ShieldLab Zero-Upload Architecture</title>
+  <meta name="description" content="Learn how ShieldLab protects data with zero-upload browser WebCrypto hashing, minimal billing metadata, GDPR deletion rights, and PCI-DSS MoR checkout." />
+  <link rel="canonical" href="https://shieldlab.top/privacy.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ShieldLab" />
+  <meta property="og:title" content="Privacy Policy — ShieldLab Zero-Upload Architecture" />
+  <meta property="og:description" content="Learn how ShieldLab protects data with zero-upload browser WebCrypto hashing, minimal billing metadata, GDPR deletion rights, and PCI-DSS MoR checkout." />
+  <meta property="og:url" content="https://shieldlab.top/privacy.html" />
+  <meta property="og:image" content="https://shieldlab.top/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Privacy Policy — ShieldLab Zero-Upload Architecture" />
+  <meta name="twitter:description" content="Learn how ShieldLab protects data with zero-upload browser WebCrypto hashing, minimal billing metadata, GDPR deletion rights, and PCI-DSS MoR checkout." />
+  <meta name="twitter:image" content="https://shieldlab.top/og-card.svg" />
+  <link rel="icon" type="image/svg+xml" href="./og-card.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://shieldlab.top/#organization",
+        "name": "ShieldLab",
+        "url": "https://shieldlab.top/",
+        "email": "support@shieldlab.top",
+        "logo": "https://shieldlab.top/og-card.svg",
+        "description": "ShieldLab builds zero-upload EU CRA Article 14 SLA compliance tools and sub-1ms Rust privacy firewalls for AI agents.",
+        "sameAs": [
+          "https://github.com/lb1121/eu-cra-sla-vault",
+          "https://github.com/lb1121/cu-screen-shield"
+        ],
+        "contactPoint": { "@type": "ContactPoint", "contactType": "customer support", "email": "support@shieldlab.top" }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://shieldlab.top/#website",
+        "name": "ShieldLab",
+        "url": "https://shieldlab.top/",
+        "publisher": { "@id": "https://shieldlab.top/#organization" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://shieldlab.top/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://shieldlab.top/privacy.html#webpage",
+        "name": "Privacy Policy — ShieldLab",
+        "url": "https://shieldlab.top/privacy.html",
+        "description": "Learn how ShieldLab protects data with zero-upload browser WebCrypto hashing, minimal billing metadata, GDPR deletion rights, and PCI-DSS MoR checkout.",
+        "datePublished": "2026-12-30",
+        "dateModified": "2027-01-01",
+        "publisher": { "@id": "https://shieldlab.top/#organization" },
+        "breadcrumb": { "@id": "https://shieldlab.top/privacy.html#breadcrumb" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://shieldlab.top/privacy.html#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "ShieldLab", "item": "https://shieldlab.top/" },
+          { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://shieldlab.top/privacy.html" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="badge-eu">PRIVACY</span>
+        <strong>ShieldLab</strong>
+      </div>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">CRA SLA Vault</a>
+        <a href="./cu-screen-shield.html">CU Screen Shield</a>
+        <a href="./terms.html">Terms</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="./refund.html">Refund Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 36px 20px; max-width: 880px;">
+    <span class="freshness"><time datetime="2027-01-01">Updated January 1, 2027</time> &bull; Domain: shieldlab.top</span>
+    <h1>Privacy Policy</h1>
+    <div class="card">
+      <h2>1. Zero-Upload Browser Preview Design</h2>
+      <p>The SBOM sandbox on shieldlab.top runs inside your browser tab. JavaScript parses your CycloneDX JSON locally, and WebCrypto builds the SHA-256 hash on your device.</p>
+      <p>Preview files are never uploaded to ShieldLab servers. When you press Sync Live CISA KEV Catalog, your browser only reads the public list from <code>/api/kev</code>.</p>
+
+      <h2>2. Local-Only Screen Shield Execution</h2>
+      <p>CU Screen Shield runs as a single Rust binary on your own machine. Frames, Accessibility trees, and blocked clicks stay local and send zero telemetry back to us.</p>
+
+      <h2>3. Account and Billing Records</h2>
+      <p>We do not store payment card numbers. PCI-DSS compliant Merchant of Record partners (Creem.io and Waffo Pancake) handle all card checkout data and tax receipts.</p>
+      <p>For paid vault users, we store only your account email, plan tier, license status, and SHA-256 release digests in Cloudflare D1 so we can deliver your audit ledger.</p>
+
+      <h2>4. Data Retention and GDPR Rights</h2>
+      <p>We keep account data only as long as your plan stays active. When you cancel and ask us to erase your data, we delete stored SBOM hashes and logs right away. We never share your product names, version lists, or SHA-256 chains with outside firms.</p>
+      <ul>
+        <li><strong>Browser Preview:</strong> 100% local in memory; zero SBOM file uploads.</li>
+        <li><strong>Rust Screen Shield:</strong> 100% local processing; zero frames or keys leave your host.</li>
+        <li><strong>Hosted Vault:</strong> Only email, tier, and SHA-256 release digests stored in D1.</li>
+        <li><strong>Card Checkout:</strong> Handled solely by Creem.io and Waffo Pancake.</li>
+      </ul>
+      <h3>How can I export or delete my ShieldLab account data?</h3>
+      <p>Send a short request from your account email to <a href="mailto:support@shieldlab.top">support@shieldlab.top</a>. We export or erase stored SBOM metadata and entitlement records within 72 hours. Review general EU data principles on the <a href="https://gdpr-info.eu/" rel="noopener">GDPR reference guide</a>.</p>
+      <h3>Do you sell personal data or run third-party ad trackers?</h3>
+      <p>No. ShieldLab does not sell user data, load third-party ad scripts, or build user ad profiles. Return to <a href="./index.html">CRA SLA Vault</a> or read our <a href="./terms.html">Terms of Service</a>.</p>
+    </div>
+
+    <footer class="compliance-box site-footer">
+      <div><strong>ShieldLab</strong> &bull; shieldlab.top &bull; <a href="mailto:support@shieldlab.top">support@shieldlab.top</a></div>
+      <div>
+        <a href="./index.html">CRA SLA Vault</a>
+        <a href="./cu-screen-shield.html">CU Screen Shield</a>
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./refund.html">14-Day Refund Policy</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

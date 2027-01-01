@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRA SLA Vault — EU Art. 14 Clock &amp; ENISA SRP Builder</title>
+  <meta name="description" content="Generate SHA-256 sealed ENISA SRP early-warning dossiers for Regulation (EU) 2024/2847 Article 14 across 27 EU CSIRTs. Local zero-upload SBOM preview." />
+  <link rel="canonical" href="https://shieldlab.top/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ShieldLab" />
+  <meta property="og:title" content="CRA SLA Vault — EU Art. 14 Clock &amp; ENISA SRP Builder" />
+  <meta property="og:description" content="Generate SHA-256 sealed ENISA SRP early-warning dossiers for Regulation (EU) 2024/2847 Article 14 across 27 EU CSIRTs. Local zero-upload SBOM preview." />
+  <meta property="og:url" content="https://shieldlab.top/" />
+  <meta property="og:image" content="https://shieldlab.top/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CRA SLA Vault — EU Art. 14 Clock &amp; ENISA SRP Builder" />
+  <meta name="twitter:description" content="Generate SHA-256 sealed ENISA SRP early-warning dossiers for Regulation (EU) 2024/2847 Article 14 across 27 EU CSIRTs. Local zero-upload SBOM preview." />
+  <meta name="twitter:image" content="https://shieldlab.top/og-card.svg" />
+  <link rel="icon" type="image/svg+xml" href="./og-card.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://shieldlab.top/#organization",
+        "name": "ShieldLab",
+        "url": "https://shieldlab.top/",
+        "email": "support@shieldlab.top",
+        "logo": "https://shieldlab.top/og-card.svg",
+        "description": "ShieldLab builds zero-upload EU CRA Article 14 SLA compliance tools and sub-1ms Rust privacy firewalls for AI agents.",
+        "sameAs": [
+          "https://github.com/lb1121/eu-cra-sla-vault",
+          "https://github.com/lb1121/cu-screen-shield"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "support@shieldlab.top"
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://shieldlab.top/#website",
+        "name": "ShieldLab",
+        "url": "https://shieldlab.top/",
+        "publisher": { "@id": "https://shieldlab.top/#organization" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://shieldlab.top/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://shieldlab.top/#webpage",
+        "name": "CRA SLA Vault — EU Art. 14 Clock & ENISA SRP Builder",
+        "url": "https://shieldlab.top/",
+        "description": "Generate SHA-256 sealed ENISA SRP early-warning dossiers for Regulation (EU) 2024/2847 Article 14 across 27 EU CSIRTs. Local zero-upload SBOM preview.",
+        "datePublished": "2026-12-30",
+        "dateModified": "2027-01-01",
+        "publisher": { "@id": "https://shieldlab.top/#organization" },
+        "breadcrumb": { "@id": "https://shieldlab.top/#breadcrumb" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://shieldlab.top/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "ShieldLab CRA SLA Vault",
+            "item": "https://shieldlab.top/"
+          }
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "CRA SLA Vault",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS, Windows, Web",
+        "url": "https://shieldlab.top/",
+        "datePublished": "2026-12-30",
+        "dateModified": "2027-01-01",
+        "publisher": { "@id": "https://shieldlab.top/#organization" },
+        "offers": [
+          { "@type": "Offer", "name": "Free Apache-2.0 CLI & GitHub Action", "price": "0", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Solo Vendor Vault", "price": "29", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "Team Compliance Vault", "price": "69", "priceCurrency": "USD" },
+          { "@type": "Offer", "name": "x402 On-Demand CRA Scan", "price": "0.25", "priceCurrency": "USD" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What are the EU Cyber Resilience Act Article 14 reporting deadlines?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You must send an early warning within 24 hours of awareness. Next, send a full notice within 72 hours. Send a final report 14 days after a fix is ready, or 30 days for severe incidents."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the ENISA Single Reporting Platform offer an automated API?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The ENISA Single Reporting Platform (SRP) does not expose a public automated submission API. ShieldLab builds sealed copy-paste packets that you enter into the official portal."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who needs continuous SBOM-to-KEV monitoring under CRA?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Any firm selling digital hardware, IoT devices, firmware, or software in the EU must watch shipped releases. New bugs hit the CISA KEV list every week. Continuous checks stop missed 24-hour clocks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does zero-upload WebCrypto SHA-256 sealing protect firmware IP?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This web tool runs inside your browser tab. Your CycloneDX JSON file never leaves your device. WebCrypto hashes the evidence tip locally so your private firmware list stays safe."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can autonomous AI Agents pay via HTTP 402 x402 USDC?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Call /api/x402/quote?tier=solo_vendor to get an HTTP 402 quote. The Base64 PAYMENT-REQUIRED header lists exact USDC sums on Base and Polygon with no card or signup."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="badge-eu">EU 2024/2847</span>
+        <strong>ShieldLab CRA SLA Vault</strong>
+      </div>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">CRA SLA Vault</a>
+        <a href="./cu-screen-shield.html">CU Screen Shield</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="./refund.html">Refund Policy</a>
+      </nav>
+      <div class="privacy-pill">Zero-Upload Browser Sandbox &bull; WebCrypto SHA-256</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="freshness"><time datetime="2027-01-01">Updated January 1, 2027</time> &bull; Apache-2.0 Open-Core</span>
+      <h1>Turn a Shipped CycloneDX SBOM into a Sealed ENISA SRP Early-Warning Dossier in 60 Seconds</h1>
+      <p class="lead">
+        EU CRA Article 14 rules took effect on <strong>11 September 2026</strong>.
+        The official ENISA Single Reporting Platform (SRP) does not currently expose a public automated submission API.
+        ShieldLab gives your team a fast local clock. It covers all <strong>27 EU CSIRTs</strong> and builds sealed draft packets.
+      </p>
+      <p class="lead">
+        Our CLI and GitHub Action are free under <strong>Apache-2.0</strong>. No license key is needed.
+        See the <a href="https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act" rel="noopener">EU Cyber Resilience Act overview</a>
+        and the <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a>.
+      </p>
+    </section>
+
+    <section class="workspace-grid" aria-label="Zero-upload SBOM workspace">
+      <div class="card">
+        <h2>1. Zero-Upload SBOM &amp; Incident Input</h2>
+        <p class="hint">Your file stays inside this browser tab. Load a sample, paste JSON, or pick a local CycloneDX file.</p>
+
+        <div class="field-row">
+          <label for="manufacturer">Manufacturer Legal Name</label>
+          <input id="manufacturer" type="text" value="Acme Embedded Systems GmbH" />
+        </div>
+        <div class="field-row two-col">
+          <div>
+            <label for="contact-email">PSIRT / Security Contact</label>
+            <input id="contact-email" type="email" value="psirt@acme-embedded.de" />
+          </div>
+          <div>
+            <label for="csirt-country">Coordinator EU Member State CSIRT (27)</label>
+            <select id="csirt-country">
+              <option value="AT">AT — CERT.at (Austria)</option>
+              <option value="BE">BE — CCB / CERT.be (Belgium)</option>
+              <option value="BG">BG — CERT Bulgaria</option>
+              <option value="HR">HR — National CERT Croatia (CARNET)</option>
+              <option value="CY">CY — CSIRT-CY (Cyprus)</option>
+              <option value="CZ">CZ — NUKIB / GovCERT.CZ (Czechia)</option>
+              <option value="DK">DK — CFCS / DKCERT (Denmark)</option>
+              <option value="EE">EE — CERT-EE (RIA) (Estonia)</option>
+              <option value="FI">FI — NCSC-FI (Finland)</option>
+              <option value="FR">FR — CERT-FR / ANSSI (France)</option>
+              <option value="DE" selected>DE — CERT-Bund / BSI (Germany)</option>
+              <option value="GR">GR — GR-CSIRT / NCSA (Greece)</option>
+              <option value="HU">HU — NBSZ NKI (Hungary)</option>
+              <option value="IE">IE — CSIRT-IE / NCSC Ireland</option>
+              <option value="IT">IT — CSIRT Italia / ACN (Italy)</option>
+              <option value="LV">LV — CERT.LV (Latvia)</option>
+              <option value="LT">LT — NKSC / CERT-LT (Lithuania)</option>
+              <option value="LU">LU — CIRCL / GOVCERT.LU (Luxembourg)</option>
+              <option value="MT">MT — CSIRTMalta</option>
+              <option value="NL">NL — NCSC-NL (Netherlands)</option>
+              <option value="PL">PL — CERT Polska / CSIRT NASK (Poland)</option>
+              <option value="PT">PT — CNCS / CERT.PT (Portugal)</option>
+              <option value="RO">RO — DNSC / CERT-RO (Romania)</option>
+              <option value="SK">SK — SK-CERT (NBU) (Slovakia)</option>
+              <option value="SI">SI — SI-CERT (Slovenia)</option>
+              <option value="ES">ES — INCIBE-CERT / CCN-CERT (Spain)</option>
+              <option value="SE">SE — CERT-SE (Sweden)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row two-col">
+          <div>
+            <label for="awareness-utc">Awareness Time (UTC ISO-8601)</label>
+            <input id="awareness-utc" type="text" value="2026-12-31T02:00:00Z" />
+          </div>
+          <div>
+            <label for="srp-stage">Article 14 Filing Stage</label>
+            <select id="srp-stage">
+              <option value="early_warning" selected>24h Early Warning — Art. 14(2)(a)</option>
+              <option value="notification">72h Vulnerability Notice — Art. 14(2)(b)</option>
+              <option value="final_report">14d Final Report — Art. 14(2)(c)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="label-bar">
+            <label for="sbom-input">CycloneDX 1.5 / 1.6 SBOM JSON</label>
+            <div class="toolbar">
+              <label for="sbom-file" class="btn-secondary file-label">Upload .json</label>
+              <input id="sbom-file" type="file" accept=".json,application/json" style="display:none;" />
+              <button id="btn-load-sample" type="button" class="btn-secondary">Load Sample</button>
+              <button id="btn-sync-kev" type="button" class="btn-secondary">Sync Live CISA KEV Catalog (/api/kev)</button>
+            </div>
+          </div>
+          <div id="kev-sync-status" class="status-note">Loaded 36 embedded high-impact CISA KEV CVEs (Linux, OpenSSL, Java, IoT, and cloud).</div>
+          <textarea id="sbom-input" rows="9" spellcheck="false"></textarea>
+        </div>
+
+        <button id="btn-evaluate" type="button" class="btn-primary">Run Local KEV Match &amp; Seal SHA-256 Dossier</button>
+      </div>
+
+      <div class="card">
+        <h2>2. Article 14 SLA Clock &amp; Export Packet</h2>
+        <div id="sla-cards" class="sla-strip"></div>
+        <div id="kev-banner" class="kev-banner"></div>
+        <div class="export-tabs" role="tablist" aria-label="Export mode">
+          <button type="button" class="export-tab active" data-export-mode="srp_markdown">ENISA SRP Dossier .md</button>
+          <button type="button" class="export-tab" data-export-mode="customer_advisory">Customer Security Advisory .md</button>
+          <button type="button" class="export-tab" data-export-mode="sealed_json">Sealed Audit JSON .json</button>
+        </div>
+        <div class="label-bar">
+          <label for="dossier-output">Copy or save your sealed output file</label>
+          <div class="toolbar">
+            <button id="btn-copy" type="button" class="btn-secondary">Copy Packet</button>
+            <button id="btn-download" type="button" class="btn-secondary">Save Output File</button>
+          </div>
+        </div>
+        <pre id="dossier-output" class="dossier-pre"></pre>
+      </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="compare-heading">
+      <h2 id="compare-heading">How does ShieldLab compare to CI scanners and GRC suites?</h2>
+      <p class="hint">Pick the lightest setup that matches your EU ship volume. Start free with Apache-2.0 tools and add hosted vault storage when you ship multiple builds.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Free CI Scanners</th>
+              <th>ShieldLab Solo Vault ($29/mo)</th>
+              <th>Enterprise GRC (&euro;500+/mo)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>24h / 72h / 14d CRA Art. 14 clocks</td>
+              <td>Manual spreadsheets</td>
+              <td>Built-in UTC clocks with SHA-256 chain</td>
+              <td>Custom setup project required</td>
+            </tr>
+            <tr>
+              <td>All 27 EU Member State CSIRTs</td>
+              <td>Not mapped</td>
+              <td>Pre-filled packets for all 27 CSIRTs</td>
+              <td>Often add-on consulting</td>
+            </tr>
+            <tr>
+              <td>Zero-upload local SBOM privacy</td>
+              <td>CLI only</td>
+              <td>Browser WebCrypto plus Apache-2.0 CLI</td>
+              <td>Requires cloud SBOM upload</td>
+            </tr>
+            <tr>
+              <td>Historical release KEV delta watch</td>
+              <td>Build-time only</td>
+              <td>Daily Cloudflare D1 delta tracking</td>
+              <td>Included at high seat cost</td>
+            </tr>
+            <tr>
+              <td>Autonomous AI Agent x402 USDC</td>
+              <td>No payment API</td>
+              <td>Yes — Base and Polygon HTTP 402</td>
+              <td>Annual wire invoice only</td>
+            </tr>
+            <tr>
+              <td>Refund and cancel terms</td>
+              <td>Free</td>
+              <td>14-day full refund, cancel anytime</td>
+              <td>12-month lock-in contract</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pricing-section" id="pricing">
+      <h2>Simple Open-Core Pricing for EU Software Teams</h2>
+      <p class="hint">
+        Our CLI and GitHub Action stay free under Apache-2.0. Paid plans use Creem.io as our primary rail and Waffo Pancake as backup. Tax invoices are included.
+      </p>
+      <div class="pricing-grid">
+        <article class="price-card">
+          <h3>Free CI Release Action</h3>
+          <p class="price">$0<span>/forever</span></p>
+          <ul>
+            <li>Apache-2.0 Python CLI and GitHub Action with zero license key</li>
+            <li>Auto-downloads the live CISA KEV JSON feed on release</li>
+            <li>All 27 EU CSIRTs and local browser SRP previewer</li>
+          </ul>
+          <a href="https://github.com/lb1121/eu-cra-sla-vault" class="btn-secondary" style="display:inline-block; text-align:center; width:100%;" rel="noopener">View Apache-2.0 CLI Repo</a>
+        </article>
+
+        <article class="price-card featured">
+          <div class="pill">Best Fit for EU Hardware &amp; IoT SMEs</div>
+          <h3>Solo Vendor Vault</h3>
+          <p class="price">$29<span>/month</span></p>
+          <ul>
+            <li>Up to 3 shipped products stored in Cloudflare D1</li>
+            <li>Daily CISA KEV delta checks on archived firmware hashes</li>
+            <li>Append-only SHA-256 awareness and submission audit logs</li>
+            <li>Customer Security Advisory and ENISA SRP packets for 27 CSIRTs</li>
+          </ul>
+          <button type="button" class="btn-primary" data-plan="solo_vendor">Activate Solo Vendor Vault — $29/mo</button>
+        </article>
+
+        <article class="price-card">
+          <h3>Team Compliance</h3>
+          <p class="price">$69<span>/month</span></p>
+          <ul>
+            <li>Up to 15 shipped products with multi-release SBOM history</li>
+            <li>6-hour pre-breach webhook alerts before 24h and 72h deadlines</li>
+            <li>Offline CI tokens (crav1.*) and auditor export bundles</li>
+            <li>x402 USDC self-custody billing ready for AI Agents</li>
+          </ul>
+          <button type="button" class="btn-secondary" data-plan="team_compliance" style="width:100%;">Activate Team Compliance — $69/mo</button>
+        </article>
+      </div>
+
+      <div class="compliance-box" id="refund-policy">
+        <strong>Buyer Protection Guarantee:</strong>
+        Every paid plan includes a <strong>14-day unconditional full refund guarantee</strong> from first purchase
+        and <strong>one-click cancel-anytime</strong> self-service billing with zero penalty fees.
+        Note: ShieldLab is an engineering vault and packet builder; manufacturers submit final filings inside the official ENISA SRP portal.
+      </div>
+    </section>
+
+    <article class="section-block" id="faq">
+      <h2>Frequently Asked Questions About EU CRA Article 14</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>What are the EU Cyber Resilience Act Article 14 reporting deadlines?</h3>
+          <p>You must send an early warning within 24 hours of awareness. Next, send a full notice within 72 hours. Send a final report 14 days after a fix is ready, or 30 days for severe incidents.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does the ENISA Single Reporting Platform offer an automated API?</h3>
+          <p>No. The ENISA Single Reporting Platform (SRP) does not currently expose a public automated submission API. ShieldLab builds sealed copy-paste packets that you enter into the official portal.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Who needs continuous SBOM-to-KEV monitoring under CRA?</h3>
+          <p>Any firm selling digital hardware, IoT devices, firmware, or software in the EU must watch shipped releases. New bugs hit the CISA KEV list every week. Continuous checks stop missed 24-hour clocks.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How does zero-upload WebCrypto SHA-256 sealing protect firmware IP?</h3>
+          <p>This web tool runs inside your browser tab. Your CycloneDX JSON file never leaves your device. WebCrypto hashes the evidence tip locally so your private firmware list stays safe.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can autonomous AI Agents pay via HTTP 402 x402 USDC?</h3>
+          <p>Yes. Call <code>/api/x402/quote?tier=solo_vendor</code> to get an HTTP 402 quote. The Base64 <code>PAYMENT-REQUIRED</code> header lists exact USDC sums on Base and Polygon with no card or signup.</p>
+        </div>
+      </div>
+    </article>
+
+    <footer class="compliance-box site-footer">
+      <div>
+        <strong>ShieldLab</strong> &bull; Domain: shieldlab.top &bull;
+        Support: <a href="mailto:support@shieldlab.top">support@shieldlab.top</a>
+      </div>
+      <div>
+        <a href="./cu-screen-shield.html">CU Screen Shield</a>
+        <a href="./terms.html">Terms of Service</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./refund.html">14-Day Refund Policy</a>
+        <a href="./llms.txt">LLMs Spec</a>
+      </div>
+    </footer>
+  </main>
+
+  <div id="checkout-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-plan-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-plan-title">Activate Plan</h2>
+        <button id="modal-close" type="button" class="btn-secondary">Close</button>
+      </div>
+      <p id="modal-checkout-status" class="hint">Checking payment options...</p>
+      <p><a id="modal-checkout-link" href="#pricing" class="btn-primary" style="display:inline-block; text-align:center;" hidden>Proceed to Hosted Checkout</a></p>
+      <div class="field-row">
+        <label>x402 USDC Recipient Wallet (Base &amp; Polygon)</label>
+        <div id="modal-x402-wallet" class="mono-box">0xB0337b1E52ee4e36f1514B5440889397544Bce1A</div>
+        <div class="toolbar" style="margin-top:8px;">
+          <button id="modal-copy-wallet" type="button" class="btn-secondary">Copy Wallet Address</button>
+          <button id="modal-copy-header" type="button" class="btn-secondary">Copy PAYMENT-REQUIRED Header</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <label>Live HTTP 402 x402 Quote (/api/x402/quote)</label>
+        <pre id="modal-x402-quote" class="code-block" style="margin:0;">Loading quote...</pre>
+      </div>
+      <p class="hint">Every paid plan includes a 14-day unconditional full refund and one-click cancel-anytime terms.</p>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
