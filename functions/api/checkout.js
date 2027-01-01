@@ -5,12 +5,15 @@ import {
   optionsResponse,
 } from "./_crypto.js";
 
+const DEMO_PLACEHOLDER_EMAIL = "psirt@acme-embedded.de";
+
 const TIER_CONFIG = {
   solo_vendor: {
     price_usd: 29,
     billing: "monthly",
     creemEnv: "CREEM_PRODUCT_SOLO",
     waffoEnv: "WAFFO_PRODUCT_SOLO",
+    successPath: "/",
     label: "CRA SLA Vault — Solo Vendor ($29/mo)",
   },
   team_compliance: {
@@ -18,6 +21,7 @@ const TIER_CONFIG = {
     billing: "monthly",
     creemEnv: "CREEM_PRODUCT_TEAM",
     waffoEnv: "WAFFO_PRODUCT_TEAM",
+    successPath: "/",
     label: "CRA SLA Vault — Team Compliance ($69/mo)",
   },
   cu_shield_pro: {
@@ -25,6 +29,7 @@ const TIER_CONFIG = {
     billing: "one_time",
     creemEnv: "CREEM_PRODUCT_CU_PRO",
     waffoEnv: "WAFFO_PRODUCT_CU_PRO",
+    successPath: "/cu-screen-shield.html",
     label: "CU Screen Shield — Pro Solo ($39 one-time)",
   },
   cu_shield_team: {
@@ -32,11 +37,24 @@ const TIER_CONFIG = {
     billing: "monthly",
     creemEnv: "CREEM_PRODUCT_CU_TEAM",
     waffoEnv: "WAFFO_PRODUCT_CU_TEAM",
+    successPath: "/cu-screen-shield.html",
     label: "CU Screen Shield — Team Compliance Pack ($29/mo)",
   },
 };
 
+function sanitizeEmail(raw) {
+  const clean = String(raw || "").trim();
+  if (!clean || clean.toLowerCase() === DEMO_PLACEHOLDER_EMAIL) {
+    return "";
+  }
+  return clean;
+}
+
 function buildCheckoutUrl(baseUrl, params) {
+  const trimmed = String(baseUrl || "").replace(/\/+$/, "");
+  if (trimmed.endsWith("/product") && params.product_id) {
+    return `${trimmed}/${encodeURIComponent(params.product_id)}`;
+  }
   const url = new URL(baseUrl);
   for (const [k, v] of Object.entries(params)) {
     if (v) url.searchParams.set(k, v);
@@ -44,7 +62,43 @@ function buildCheckoutUrl(baseUrl, params) {
   return url.toString();
 }
 
-function resolveCheckout(tier, email, env) {
+async function createCreemApiCheckout(productId, tier, cleanEmail, spec, env) {
+  const apiKey = String(env.CREEM_API_KEY || "").trim();
+  if (!apiKey || !productId) return null;
+
+  const apiBase = apiKey.startsWith("creem_test_")
+    ? "https://test-api.creem.io"
+    : "https://api.creem.io";
+  const domain = String(env.MERCHANT_DOMAIN || "shieldlab.top").trim();
+  const successUrl = `https://${domain}${spec.successPath}?checkout=success&tier=${encodeURIComponent(tier)}`;
+
+  const body = {
+    product_id: productId,
+    success_url: successUrl,
+    metadata: { tier },
+  };
+  if (cleanEmail && cleanEmail.includes("@")) {
+    body.customer = { email: cleanEmail };
+  }
+
+  try {
+    const res = await fetch(`${apiBase}/v1/checkouts`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.checkout_url || data.checkoutUrl || null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveCheckout(tier, email, env) {
   const spec = TIER_CONFIG[tier];
   if (!spec) {
     return jsonResponse(
@@ -53,6 +107,7 @@ function resolveCheckout(tier, email, env) {
     );
   }
 
+  const cleanEmail = sanitizeEmail(email);
   const supportEmail = env.SUPPORT_EMAIL || DEFAULT_SUPPORT_EMAIL;
   const x402Wallet = env.X402_RECIPIENT_WALLET || DEFAULT_X402_WALLET;
   const refundNotice =
@@ -60,6 +115,27 @@ function resolveCheckout(tier, email, env) {
 
   const creemBase = env.CREEM_CHECKOUT_URL;
   const creemProduct = env[spec.creemEnv];
+
+  if (env.CREEM_API_KEY && creemProduct) {
+    const sessionUrl = await createCreemApiCheckout(creemProduct, tier, cleanEmail, spec, env);
+    if (sessionUrl) {
+      return jsonResponse({
+        status: "ready",
+        provider: "creem",
+        failover_used: false,
+        tier,
+        price_usd: spec.price_usd,
+        billing: spec.billing,
+        checkout_url: sessionUrl,
+        x402_supported: true,
+        x402_wallet: x402Wallet,
+        x402_quote_url: `/api/x402/quote?tier=${encodeURIComponent(tier)}`,
+        support_email: supportEmail,
+        refund_policy_notice: refundNotice,
+      });
+    }
+  }
+
   if (creemBase && creemProduct) {
     return jsonResponse({
       status: "ready",
@@ -70,7 +146,7 @@ function resolveCheckout(tier, email, env) {
       billing: spec.billing,
       checkout_url: buildCheckoutUrl(creemBase, {
         product_id: creemProduct,
-        email,
+        email: cleanEmail,
         tier,
       }),
       x402_supported: true,
@@ -93,7 +169,7 @@ function resolveCheckout(tier, email, env) {
       billing: spec.billing,
       checkout_url: buildCheckoutUrl(waffoBase, {
         item: waffoProduct,
-        customer_email: email,
+        customer_email: cleanEmail,
         tier,
       }),
       x402_supported: true,

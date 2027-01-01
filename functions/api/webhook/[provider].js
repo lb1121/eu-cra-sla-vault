@@ -8,6 +8,21 @@ import {
 
 const CREEM_5X5_RE = /^[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}$/;
 
+const REVOKE_EVENTS = new Set([
+  "subscription.expired",
+  "subscription.paused",
+  "refund.created",
+]);
+
+const ACK_ONLY_EVENTS = new Set([
+  "subscription.canceled",
+  "subscription.scheduled_cancel",
+  "subscription.past_due",
+  "subscription.unpaid",
+  "subscription.update",
+  "dispute.created",
+]);
+
 function normalizeProvider(raw) {
   const lower = String(raw || "").trim().toLowerCase();
   if (lower === "creem") return "creem";
@@ -15,17 +30,81 @@ function normalizeProvider(raw) {
   return "";
 }
 
-function parseGrant(provider, payload) {
-  if (provider === "creem") {
-    const obj = payload?.object || payload || {};
-    const email = String(obj.customer_email || obj.customer?.email || "").trim();
-    const subId = String(obj.subscription_id || obj.id || "").trim();
-    const expires = Number(obj.current_period_end_epoch || 0);
-    const tier = String(obj.metadata?.tier || "solo_vendor").trim();
-    const licenseKey = obj.license_key ? String(obj.license_key).trim().toUpperCase() : null;
-    if (licenseKey && !CREEM_5X5_RE.test(licenseKey)) {
-      throw new Error("Invalid Creem 5x5 license key format");
+function inferTierFromProduct(obj, env) {
+  const prodId = String(
+    obj?.product?.id || obj?.product_id || obj?.order?.product || "",
+  ).trim();
+  if (!prodId) return "";
+  if (prodId === env.CREEM_PRODUCT_SOLO) return "solo_vendor";
+  if (prodId === env.CREEM_PRODUCT_TEAM) return "team_compliance";
+  if (prodId === env.CREEM_PRODUCT_CU_PRO) return "cu_shield_pro";
+  if (prodId === env.CREEM_PRODUCT_CU_TEAM) return "cu_shield_team";
+  return "";
+}
+
+function resolveCreemExpiry(obj, eventType, tier) {
+  const directEpoch = Number(
+    obj.current_period_end_epoch || obj.subscription?.current_period_end_epoch || 0,
+  );
+  if (directEpoch > 0) return directEpoch;
+
+  const isoStr =
+    obj.current_period_end_date ||
+    obj.subscription?.current_period_end_date ||
+    obj.currentPeriodEndDate ||
+    obj.subscription?.currentPeriodEndDate ||
+    obj.period_end ||
+    "";
+  if (isoStr) {
+    const parsedMs = Date.parse(String(isoStr));
+    if (!Number.isNaN(parsedMs) && parsedMs > 0) {
+      return Math.floor(parsedMs / 1000);
     }
+  }
+
+  if (eventType) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    const isOneTime =
+      tier === "cu_shield_pro" ||
+      String(obj.order?.type || obj.product?.billing_type || "").toLowerCase() === "onetime";
+    return nowSec + (isOneTime ? 3650 * 86400 : 32 * 86400);
+  }
+
+  return 0;
+}
+
+function parseGrant(provider, payload, env = {}) {
+  if (provider === "creem") {
+    const eventType = String(payload?.eventType || payload?.event_type || "").trim();
+    const obj = payload?.object || payload || {};
+    const email = String(
+      obj.customer_email || obj.customer?.email || obj.order?.customer_email || "",
+    ).trim();
+    const subId = String(
+      obj.subscription?.id || obj.subscription_id || obj.order?.id || obj.id || "",
+    ).trim();
+    const tier = String(
+      obj.metadata?.tier ||
+        obj.subscription?.metadata?.tier ||
+        obj.order?.metadata?.tier ||
+        inferTierFromProduct(obj, env) ||
+        "solo_vendor",
+    ).trim();
+    const expires = resolveCreemExpiry(obj, eventType, tier);
+
+    let licenseKey = null;
+    if (obj.license_key) {
+      const candidate = String(obj.license_key).trim().toUpperCase();
+      if (!CREEM_5X5_RE.test(candidate)) {
+        throw new Error("Invalid Creem 5x5 license key format");
+      }
+      licenseKey = candidate;
+    } else if (obj.license?.key) {
+      licenseKey = String(obj.license.key).trim();
+    } else if (Array.isArray(obj.licenses) && obj.licenses[0]?.key) {
+      licenseKey = String(obj.licenses[0].key).trim();
+    }
+
     return {
       external_subscription_id: subId,
       customer_email: email,
@@ -83,9 +162,30 @@ export async function onRequestPost({ request, params = {}, env = {} }) {
     return jsonResponse({ error: "Invalid JSON webhook payload" }, 400);
   }
 
+  const eventType = String(payload?.eventType || payload?.event_type || "").trim();
+  if (provider === "creem" && eventType) {
+    if (ACK_ONLY_EVENTS.has(eventType)) {
+      return jsonResponse({ ok: true, provider, event_type: eventType, action: "acknowledged" });
+    }
+    if (REVOKE_EVENTS.has(eventType)) {
+      const obj = payload?.object || {};
+      const revokeId = String(
+        obj.subscription?.id || obj.subscription_id || obj.order?.id || obj.id || "",
+      ).trim();
+      if (env.CRA_VAULT_DB && revokeId) {
+        await env.CRA_VAULT_DB.prepare(
+          "UPDATE entitlements SET expires_epoch = 0 WHERE external_subscription_id = ?",
+        )
+          .bind(revokeId)
+          .run();
+      }
+      return jsonResponse({ ok: true, provider, event_type: eventType, action: "revoked" });
+    }
+  }
+
   let grant;
   try {
-    grant = parseGrant(provider, payload);
+    grant = parseGrant(provider, payload, env);
   } catch (err) {
     return jsonResponse({ error: err instanceof Error ? err.message : String(err) }, 400);
   }
