@@ -42,7 +42,7 @@ cra-vault export-srp --stage early_warning --incident-id CRA-2027-01 --awareness
 
 ```yaml
 - name: EU CRA Article 14 SBOM-KEV Gate
-  uses: lb1121/eu-cra-sla-vault@v0.1.0
+  uses: lb1121/eu-cra-sla-vault@v0.2.0
   with:
     sbom_path: dist/sbom.cdx.json
     # kev_path is optional; omits download from official CISA KEV JSON automatically
