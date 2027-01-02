@@ -188,3 +188,42 @@ export async function issueCuShieldLicenseToken(grant, pkcs8Hex) {
   const sigBuf = await crypto.subtle.sign({ name: "Ed25519" }, key, payloadBytes);
   return `cuss1.${bytesToHex(payloadBytes)}.${bytesToHex(new Uint8Array(sigBuf))}`;
 }
+
+function pemToDerBytes(pem) {
+  const b64 = String(pem || "")
+    .replace(/-----BEGIN PUBLIC KEY-----/g, "")
+    .replace(/-----END PUBLIC KEY-----/g, "")
+    .replace(/\s+/g, "");
+  return base64ToBytes(b64);
+}
+
+export async function verifyWaffoRsaSignature(publicKeyPem, rawBody, signatureHeader, maxSkewMs = 45 * 60 * 1000) {
+  if (!publicKeyPem || !signatureHeader) return false;
+  const parts = {};
+  for (const pair of String(signatureHeader).split(",")) {
+    const idx = pair.indexOf("=");
+    if (idx > 0) {
+      parts[pair.slice(0, idx).trim()] = pair.slice(idx + 1).trim();
+    }
+  }
+  const t = parts.t;
+  const v1 = parts.v1;
+  if (!t || !v1) return false;
+  const ts = Number(t);
+  if (!Number.isFinite(ts) || Math.abs(Date.now() - ts) > maxSkewMs) return false;
+  try {
+    const spki = pemToDerBytes(publicKeyPem);
+    const key = await crypto.subtle.importKey(
+      "spki",
+      spki,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+    const sigBytes = base64ToBytes(v1);
+    const msgBytes = ENCODER.encode(`${t}.${rawBody}`);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sigBytes, msgBytes);
+  } catch {
+    return false;
+  }
+}

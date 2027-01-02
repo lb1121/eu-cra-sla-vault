@@ -4,6 +4,7 @@ import {
   jsonResponse,
   optionsResponse,
   verifyHmacHex,
+  verifyWaffoRsaSignature,
 } from "../_crypto.js";
 
 const CREEM_5X5_RE = /^[A-Z0-9]{5}(?:-[A-Z0-9]{5}){4}$/;
@@ -116,13 +117,36 @@ function parseGrant(provider, payload, env = {}) {
   }
 
   const data = payload?.data || payload || {};
+  const waffoEvent = String(payload?.eventType || payload?.event_type || "").trim();
+  const prodName = String(data.productName || "").toLowerCase();
+  const inferredWaffoTier =
+    data.orderMetadata?.tier ||
+    data.productMetadata?.tier ||
+    data.custom_fields?.tier ||
+    (prodName.includes("cu screen") && prodName.includes("team")
+      ? "cu_shield_team"
+      : prodName.includes("cu screen")
+        ? "cu_shield_pro"
+        : prodName.includes("team")
+          ? "team_compliance"
+          : "solo_vendor");
+  const tierVal = String(inferredWaffoTier).trim();
+  let expEpoch = Number(data.period_end_unix || 0);
+  if (!expEpoch && data.currentPeriodEnd) {
+    const ms = Date.parse(String(data.currentPeriodEnd));
+    if (!Number.isNaN(ms) && ms > 0) expEpoch = Math.floor(ms / 1000) + 86400;
+  }
+  if (!expEpoch && waffoEvent) {
+    const nowSec = Math.floor(Date.now() / 1000);
+    expEpoch = nowSec + (tierVal === "cu_shield_pro" || waffoEvent === "order.completed" ? 3650 * 86400 : 32 * 86400);
+  }
   return {
-    external_subscription_id: String(data.order_id || data.subscription_id || "").trim(),
-    customer_email: String(data.buyer_email || data.email || "").trim(),
-    tier: String(data.custom_fields?.tier || "solo_vendor").trim(),
+    external_subscription_id: String(data.orderId || data.order_id || data.subscription_id || payload?.id || "").trim(),
+    customer_email: String(data.buyerEmail || data.buyer_email || data.email || "").trim(),
+    tier: tierVal,
     provider,
     creem_license_key: null,
-    expires_epoch: Number(data.period_end_unix || 0),
+    expires_epoch: expEpoch,
   };
 }
 
@@ -136,12 +160,6 @@ export async function onRequestPost({ request, params = {}, env = {} }) {
     return jsonResponse({ error: "Unsupported webhook provider" }, 404);
   }
 
-  const secret =
-    provider === "creem" ? env.CREEM_WEBHOOK_SECRET : env.WAFFO_WEBHOOK_SECRET;
-  if (!secret) {
-    return jsonResponse({ error: `${provider} webhook secret not configured` }, 503);
-  }
-
   const rawBody = await request.text();
   const signature =
     request.headers.get("x-creem-signature") ||
@@ -150,9 +168,33 @@ export async function onRequestPost({ request, params = {}, env = {} }) {
     request.headers.get("x-webhook-signature") ||
     "";
 
-  const valid = await verifyHmacHex(secret, rawBody, signature);
-  if (!valid) {
-    return jsonResponse({ error: "Invalid webhook HMAC signature" }, 401);
+  if (provider === "creem") {
+    if (!env.CREEM_WEBHOOK_SECRET) {
+      return jsonResponse({ error: "creem webhook secret not configured" }, 503);
+    }
+    const valid = await verifyHmacHex(env.CREEM_WEBHOOK_SECRET, rawBody, signature);
+    if (!valid) {
+      return jsonResponse({ error: "Invalid webhook HMAC signature" }, 401);
+    }
+  } else {
+    const prodPem = env.WAFFO_WEBHOOK_PUBLIC_KEY || "";
+    const testPem = env.WAFFO_TEST_WEBHOOK_PUBLIC_KEY || "";
+    const legacyHmac = env.WAFFO_WEBHOOK_SECRET || "";
+    if (!prodPem && !testPem && !legacyHmac) {
+      return jsonResponse({ error: "waffo_pancake webhook key not configured" }, 503);
+    }
+    const isTestEnv = (request.headers.get("x-environment") || "").toLowerCase() === "test";
+    const rsaOk =
+      (isTestEnv && testPem && (await verifyWaffoRsaSignature(testPem, rawBody, signature))) ||
+      (prodPem && (await verifyWaffoRsaSignature(prodPem, rawBody, signature))) ||
+      (testPem && (await verifyWaffoRsaSignature(testPem, rawBody, signature)));
+    const hmacOk = !rsaOk && legacyHmac && (await verifyHmacHex(legacyHmac, rawBody, signature));
+    if (!rsaOk && !hmacOk) {
+      return jsonResponse({ error: "Invalid Waffo webhook signature" }, 401);
+    }
+    if (isTestEnv) {
+      return jsonResponse({ ok: true, provider, mode: "test", action: "test_event_verified" });
+    }
   }
 
   let payload;
@@ -163,6 +205,38 @@ export async function onRequestPost({ request, params = {}, env = {} }) {
   }
 
   const eventType = String(payload?.eventType || payload?.event_type || "").trim();
+  if (provider === "waffo_pancake" && payload?.mode === "test") {
+    return jsonResponse({ ok: true, provider, mode: "test", event_type: eventType, action: "test_event_verified" });
+  }
+  if (provider === "waffo_pancake" && eventType) {
+    const waffoAckOnly = new Set([
+      "subscription.payment_succeeded",
+      "subscription.canceling",
+      "subscription.uncanceled",
+      "subscription.plan_change_scheduled",
+      "subscription.plan_change_failed",
+      "subscription.past_due",
+      "checkout.completed",
+      "checkout.expired",
+      "refund.failed",
+      "dispute.created",
+      "dispute.updated",
+      "dispute.message_received",
+    ]);
+    const waffoRevoke = new Set(["subscription.canceled", "refund.succeeded", "chargeback.filed"]);
+    if (waffoAckOnly.has(eventType)) {
+      return jsonResponse({ ok: true, provider, event_type: eventType, action: "acknowledged" });
+    }
+    if (waffoRevoke.has(eventType)) {
+      const revokeId = String(payload?.data?.orderId || payload?.id || "").trim();
+      if (env.CRA_VAULT_DB && revokeId) {
+        await env.CRA_VAULT_DB.prepare(
+          "UPDATE entitlements SET expires_epoch = 0 WHERE external_subscription_id = ?",
+        ).bind(revokeId).run();
+      }
+      return jsonResponse({ ok: true, provider, event_type: eventType, action: "revoked" });
+    }
+  }
   if (provider === "creem" && eventType) {
     if (ACK_ONLY_EVENTS.has(eventType)) {
       return jsonResponse({ ok: true, provider, event_type: eventType, action: "acknowledged" });

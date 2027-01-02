@@ -158,8 +158,13 @@ async function resolveCheckout(tier, email, env) {
   }
 
   const waffoBase = env.WAFFO_CHECKOUT_URL;
-  const waffoProduct = env[spec.waffoEnv];
-  if (waffoBase && waffoProduct) {
+  const waffoProduct = String(env[spec.waffoEnv] || "").trim();
+  const waffoDirectUrl = waffoProduct.includes("://")
+    ? buildCheckoutUrl(waffoProduct, { buyerEmail: cleanEmail, tier })
+    : waffoBase && waffoProduct
+      ? buildCheckoutUrl(waffoBase, { product_id: waffoProduct, buyerEmail: cleanEmail, tier })
+      : "";
+  if (waffoDirectUrl) {
     return jsonResponse({
       status: "ready",
       provider: "waffo_pancake",
@@ -167,11 +172,7 @@ async function resolveCheckout(tier, email, env) {
       tier,
       price_usd: spec.price_usd,
       billing: spec.billing,
-      checkout_url: buildCheckoutUrl(waffoBase, {
-        item: waffoProduct,
-        customer_email: cleanEmail,
-        tier,
-      }),
+      checkout_url: waffoDirectUrl,
       x402_supported: true,
       x402_wallet: x402Wallet,
       x402_quote_url: `/api/x402/quote?tier=${encodeURIComponent(tier)}`,
