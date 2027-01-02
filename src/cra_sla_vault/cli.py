@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import __version__
 from .billing_adapter import PlanTier, verify_offline_entitlement_token
-from .sbom_kev_matcher import match_cyclonedx_against_kev, parse_cisa_kev_feed
+from .sbom_kev_matcher import match_sbom_against_kev, parse_cisa_kev_feed
 from .sla_clock import IncidentType, SlaAuditChain, compute_article_14_deadlines
 from .srp_dossier import (
     SrpStage,
@@ -28,7 +28,7 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     sbom = json.loads(Path(args.sbom).read_text(encoding="utf-8"))
     kev_raw = json.loads(Path(args.kev).read_text(encoding="utf-8"))
     kev_entries = parse_cisa_kev_feed(kev_raw)
-    matches = match_cyclonedx_against_kev(sbom, kev_entries)
+    matches = match_sbom_against_kev(sbom, kev_entries)
     result = {
         "cra_article_14_triggered": len(matches) > 0,
         "match_count": len(matches),
@@ -92,7 +92,7 @@ def _cmd_export_srp(args: argparse.Namespace) -> int:
     if args.sbom and args.kev:
         sbom = json.loads(Path(args.sbom).read_text(encoding="utf-8"))
         kev_entries = parse_cisa_kev_feed(json.loads(Path(args.kev).read_text(encoding="utf-8")))
-        matches = match_cyclonedx_against_kev(sbom, kev_entries)
+        matches = match_sbom_against_kev(sbom, kev_entries)
 
     states = [s.strip() for s in args.states.split(",") if s.strip()] if args.states else [args.country]
     packet = build_srp_dossier(
@@ -162,7 +162,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_scan = sub.add_parser("scan", help="Match a CycloneDX SBOM against a CISA KEV JSON feed")
+    p_scan = sub.add_parser("scan", help="Match a CycloneDX or SPDX 2.3 SBOM against a CISA KEV JSON feed")
     p_scan.add_argument("--sbom", required=True)
     p_scan.add_argument("--kev", required=True)
     p_scan.add_argument("--fail-on-kev", action="store_true")
