@@ -422,3 +422,133 @@ def test_match_indexed_parity_with_reference_edge_cases() -> None:
     assert by_cve["CVE-2026-0020"].match_reason == "purl_match:pkg:cargo/multi-pkg@4.5.6"
     assert by_cve["CVE-2026-0021"].match_reason == "purl_match:pkg:cargo/multi-pkg"
 
+
+
+SPDX_23_SAMPLE = {
+    "spdxVersion": "SPDX-2.3",
+    "SPDXID": "SPDXRef-DOCUMENT",
+    "name": "sample-project",
+    "packages": [
+        {
+            "SPDXID": "SPDXRef-OpenSSL",
+            "name": "openssl",
+            "versionInfo": "3.0.7",
+            "supplier": "Organization: OpenSSL",
+            "externalRefs": [
+                {
+                    "referenceCategory": "PACKAGE-MANAGER",
+                    "referenceType": "purl",
+                    "referenceLocator": "pkg:generic/openssl@3.0.7",
+                },
+                {
+                    "referenceCategory": "SECURITY",
+                    "referenceType": "cpe23Type",
+                    "referenceLocator": "cpe:2.3:a:openssl:openssl:3.0.7:*:*:*:*:*:*:*",
+                },
+            ],
+        },
+        {
+            "SPDXID": "SPDXRef-XZ",
+            "name": "xz-utils",
+            "versionInfo": "5.6.0",
+            "externalRefs": [
+                {
+                    "referenceCategory": "PACKAGE-MANAGER",
+                    "referenceType": "purl",
+                    "referenceLocator": "pkg:deb/debian/xz-utils@5.6.0",
+                },
+                {
+                    "referenceCategory": "SECURITY",
+                    "referenceType": "cpe22Type",
+                    "referenceLocator": "cpe:/a:tukaani:xz:5.6.0",
+                },
+            ],
+        },
+        {"SPDXID": "SPDXRef-Minimal", "name": "minimal-package"},
+    ],
+}
+
+
+def test_parse_spdx_components_extracts_package_metadata_and_external_refs() -> None:
+    from cra_sla_vault.sbom_kev_matcher import parse_spdx_components
+
+    components = parse_spdx_components(SPDX_23_SAMPLE)
+    by_name = {component.name: component for component in components}
+    assert set(by_name) == {"openssl", "xz-utils", "minimal-package"}
+    assert by_name["openssl"].bom_ref == "SPDXRef-OpenSSL"
+    assert by_name["openssl"].version == "3.0.7"
+    assert by_name["openssl"].supplier == "Organization: OpenSSL"
+    assert by_name["openssl"].purl == "pkg:generic/openssl@3.0.7"
+    assert by_name["openssl"].cpe.startswith("cpe:2.3:")
+    assert by_name["xz-utils"].purl == "pkg:deb/debian/xz-utils@5.6.0"
+    assert by_name["xz-utils"].cpe == "cpe:/a:tukaani:xz:5.6.0"
+    assert by_name["minimal-package"].version == ""
+    assert by_name["minimal-package"].purl == ""
+    assert by_name["minimal-package"].cpe == ""
+
+
+def test_parse_spdx_components_ignores_malformed_optional_external_refs() -> None:
+    from cra_sla_vault.sbom_kev_matcher import parse_spdx_components
+
+    sbom = {
+        "spdxVersion": "SPDX-2.3",
+        "packages": [
+            {
+                "SPDXID": "SPDXRef-One",
+                "name": "one",
+                "externalRefs": [
+                    None,
+                    {"referenceCategory": "PACKAGE-MANAGER", "referenceType": "purl"},
+                    {"referenceCategory": "OTHER", "referenceType": "purl", "referenceLocator": "pkg:pypi/one"},
+                ],
+            },
+            {"name": "", "SPDXID": "SPDXRef-Empty"},
+        ],
+    }
+    components = parse_spdx_components(sbom)
+    assert len(components) == 1
+    assert components[0].purl == ""
+
+
+def test_parse_sbom_auto_detects_spdx_and_cyclonedx() -> None:
+    from cra_sla_vault.sbom_kev_matcher import parse_sbom_components
+
+    assert len(parse_sbom_components(SPDX_23_SAMPLE)) == 3
+    assert len(parse_sbom_components(SAMPLE_CYCLONEDX_16)) == 4
+
+
+def test_match_spdx_against_kev_uses_existing_purl_and_cpe_matching() -> None:
+    from cra_sla_vault.sbom_kev_matcher import match_sbom_against_kev
+
+    kev_entries = [
+        KevCatalogEntry(
+            cve_id="CVE-2024-3094",
+            vendor_project="Tukaani",
+            product="xz-utils",
+            vulnerability_name="XZ Utils",
+            date_added="2024-03-29",
+            due_date="2024-04-19",
+            affected_purls=("pkg:deb/debian/xz-utils@5.6.0",),
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2023-0286",
+            vendor_project="OpenSSL",
+            product="openssl",
+            vulnerability_name="OpenSSL",
+            date_added="2023-02-07",
+            due_date="2023-02-28",
+            affected_versions=("3.0.7",),
+        ),
+    ]
+    matches = match_sbom_against_kev(SPDX_23_SAMPLE, kev_entries)
+    assert {match.cve_id for match in matches} == {"CVE-2023-0286", "CVE-2024-3094"}
+    assert next(match for match in matches if match.cve_id == "CVE-2024-3094").match_reason.startswith("purl_match:")
+
+
+def test_parse_spdx_rejects_unsupported_version_and_format() -> None:
+    from cra_sla_vault.sbom_kev_matcher import parse_sbom_components
+
+    with pytest.raises(ValueError, match="Unsupported SPDX version"):
+        parse_sbom_components({"spdxVersion": "SPDX-3.0", "packages": []})
+    with pytest.raises(ValueError, match="Unsupported SBOM format"):
+        parse_sbom_components({"documentType": "unknown"})
