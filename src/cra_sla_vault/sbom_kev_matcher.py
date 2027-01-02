@@ -285,3 +285,94 @@ def match_cyclonedx_against_kev(
             )
 
     return sorted(matches, key=lambda m: (m.cve_id, m.component_bom_ref))
+
+
+def parse_spdx_components(sbom: dict[str, Any]) -> list[SbomComponent]:
+    """Extract normalized components from an SPDX 2.3 JSON document."""
+    spdx_version = str(sbom.get("spdxVersion", "")).strip()
+    if spdx_version and spdx_version != "SPDX-2.3":
+        raise ValueError(f"Unsupported SPDX version: {spdx_version!r} (expected SPDX-2.3)")
+
+    packages = sbom.get("packages", [])
+    if not isinstance(packages, list):
+        raise ValueError("Invalid SPDX SBOM: 'packages' must be a list")
+
+    components: list[SbomComponent] = []
+    seen_refs: set[str] = set()
+    for package in packages:
+        if not isinstance(package, dict):
+            continue
+        name = str(package.get("name", "")).strip()
+        if not name:
+            continue
+
+        version = str(package.get("versionInfo", "")).strip()
+        bom_ref = str(package.get("SPDXID", "")).strip() or f"{name}@{version}"
+        supplier = str(package.get("supplier", "")).strip()
+        purl = ""
+        cpe = ""
+
+        external_refs = package.get("externalRefs", [])
+        if isinstance(external_refs, list):
+            for external_ref in external_refs:
+                if not isinstance(external_ref, dict):
+                    continue
+                category = str(external_ref.get("referenceCategory", "")).strip().upper()
+                reference_type = str(external_ref.get("referenceType", "")).strip()
+                locator = str(external_ref.get("referenceLocator", "")).strip()
+                if not locator:
+                    continue
+                if category == "PACKAGE-MANAGER" and reference_type.lower() == "purl" and not purl:
+                    purl = locator
+                elif category == "SECURITY" and reference_type.lower() in {"cpe23type", "cpe22type"} and not cpe:
+                    cpe = locator
+
+        if bom_ref not in seen_refs:
+            seen_refs.add(bom_ref)
+            components.append(
+                SbomComponent(
+                    bom_ref=bom_ref,
+                    name=name,
+                    version=version,
+                    purl=purl,
+                    cpe=cpe,
+                    supplier=supplier,
+                )
+            )
+    return components
+
+
+def parse_sbom_components(sbom: dict[str, Any]) -> list[SbomComponent]:
+    """Detect and parse supported CycloneDX or SPDX 2.3 JSON SBOM documents."""
+    if "bomFormat" in sbom:
+        if str(sbom.get("bomFormat", "")).strip().lower() == "cyclonedx":
+            return parse_cyclonedx_components(sbom)
+        raise ValueError(f"Unsupported SBOM format: {sbom.get('bomFormat')!r}")
+    if "spdxVersion" in sbom:
+        return parse_spdx_components(sbom)
+    raise ValueError("Unsupported SBOM format: unable to detect CycloneDX or SPDX 2.3")
+
+
+def match_sbom_against_kev(
+    sbom: dict[str, Any],
+    kev_entries: list[KevCatalogEntry],
+) -> list[KevMatch]:
+    """Match CycloneDX or SPDX 2.3 SBOM components against CISA KEV."""
+    components = parse_sbom_components(sbom)
+    # Reuse the established matcher unchanged so both formats share identical
+    # PURL, CPE/product, vendor, version, and deduplication semantics.
+    normalized_sbom = {
+        "bomFormat": "CycloneDX",
+        "components": [
+            {
+                "bom-ref": component.bom_ref,
+                "name": component.name,
+                "version": component.version,
+                "purl": component.purl,
+                "cpe": component.cpe,
+                "supplier": {"name": component.supplier} if component.supplier else {},
+            }
+            for component in components
+        ],
+    }
+    return match_cyclonedx_against_kev(normalized_sbom, kev_entries)
