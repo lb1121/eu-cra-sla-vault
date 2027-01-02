@@ -552,3 +552,37 @@ def test_parse_spdx_rejects_unsupported_version_and_format() -> None:
         parse_sbom_components({"spdxVersion": "SPDX-3.0", "packages": []})
     with pytest.raises(ValueError, match="Unsupported SBOM format"):
         parse_sbom_components({"documentType": "unknown"})
+
+
+def test_match_spdx_against_kev_uses_cpe_fallback() -> None:
+    from cra_sla_vault.sbom_kev_matcher import match_sbom_against_kev
+
+    sbom = {
+        "spdxVersion": "SPDX-2.3",
+        "packages": [
+            {
+                "SPDXID": "SPDXRef-CPE-only",
+                "name": "openssl-wrapper",
+                "versionInfo": "3.0.7",
+                "externalRefs": [
+                    {
+                        "referenceCategory": "SECURITY",
+                        "referenceType": "cpe23Type",
+                        "referenceLocator": "cpe:2.3:a:openssl:openssl:3.0.7:*:*:*:*:*:*:*",
+                    }
+                ],
+            }
+        ],
+    }
+    kev = KevCatalogEntry(
+        cve_id="CVE-2023-0286",
+        vendor_project="OpenSSL",
+        product="openssl",
+        vulnerability_name="OpenSSL CPE fallback",
+        date_added="2023-02-07",
+        due_date="2023-02-28",
+        affected_versions=("3.0.7",),
+    )
+    matches = match_sbom_against_kev(sbom, [kev])
+    assert len(matches) == 1
+    assert matches[0].match_reason == "product_match:OpenSSL/openssl"
