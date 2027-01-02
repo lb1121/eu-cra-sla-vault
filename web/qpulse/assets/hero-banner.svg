@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" fill="none">
+  <defs>
+    <radialGradient id="g" cx="85%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#070C14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="16" fill="#070C14"/>
+  <rect width="1200" height="320" rx="16" fill="url(#g)"/>
+  <g stroke="#182436" stroke-width="1">
+    <path d="M0 80 H1200 M0 160 H1200 M0 240 H1200 M200 0 V320 M400 0 V320 M600 0 V320 M800 0 V320 M1000 0 V320"/>
+  </g>
+  <rect x="1" y="1" width="1198" height="318" rx="15" stroke="#1E2D42" stroke-width="2"/>
+  <text x="64" y="92" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#7DD3FC" letter-spacing="0.08em">QPULSE ECOSYSTEM · MAINTAINED BY LB1121 · DUAL-REPO ARCHITECTURE</text>
+  <text x="64" y="156" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="48" font-weight="800" fill="#F8FAFC">严格因果量化内核 + 十万根 K 线画布原语</text>
+  <text x="64" y="206" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="22" fill="#9FB1C7">qstruct-core (零依赖 Python PIT)  ×  @qpulse/lwc-ta-primitives (Apache-2.0 LWC v5)  ×  AI MCP/Skills</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="15">
+    <rect x="64" y="238" width="210" height="40" rx="8" fill="#0E1624" stroke="#34D399"/>
+    <text x="84" y="264" fill="#34D399">67.1 ms / 2,000 bars</text>
+    <rect x="292" y="238" width="224" height="40" rx="8" fill="#0E1624" stroke="#38BDF8"/>
+    <text x="312" y="264" fill="#38BDF8">1.010 ms/帧 @ 100k K线</text>
+    <rect x="534" y="238" width="180" height="40" rx="8" fill="#0E1624" stroke="#A78BFA"/>
+    <text x="556" y="264" fill="#C4B5FD">22.15 KB gz 核心</text>
+    <rect x="732" y="238" width="176" height="40" rx="8" fill="#0E1624" stroke="#FBBF24"/>
+    <text x="752" y="264" fill="#FCD34D">8 个零克隆 MCP</text>
+  </g>
+</svg>

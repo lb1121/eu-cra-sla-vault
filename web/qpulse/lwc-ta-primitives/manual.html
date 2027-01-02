@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@qpulse/lwc-ta-primitives
+完整技术手册 — QPulse 技术手册</title>
+  <meta name="description" content="QPulse 开源量化体系完整中文技术手册，由 Pandoc 自动编译生成。" />
+  <meta name="robots" content="index, follow" />
+  <meta name="qpulse-domain" content="shieldlab.top" />
+  <meta name="qpulse-base-route" content="/qpulse" />
+  <style>
+    :root {
+      --qp-bg: #070C14;
+      --qp-surface: #0E1624;
+      --qp-surface-2: #121E31;
+      --qp-line: #1E2D42;
+      --qp-ink: #E8EFF8;
+      --qp-muted: #93A7BF;
+      --qp-accent: #38BDF8;
+      --qp-ok: #34D399;
+      --qp-warn: #FBBF24;
+      --qp-radius: 10px;
+      --qp-max-w: 1320px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 86% 0%, rgba(14,165,233,0.12), transparent 36%), var(--qp-bg);
+      color: var(--qp-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      line-height: 1.72;
+      font-size: 15px;
+    }
+    a { color: var(--qp-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--qp-accent); outline-offset: 2px; }
+    .qp-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7,12,20,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--qp-line);
+    }
+    .qp-nav-inner {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 12px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .qp-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--qp-ink); }
+    .qp-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
+    .qp-links a { color: var(--qp-muted); }
+    .qp-links a.active, .qp-links a:hover { color: var(--qp-accent); text-decoration: none; }
+    .qp-layout {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 28px 24px 72px;
+      display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 36px; align-items: start;
+    }
+    #TOC {
+      position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto;
+      background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius);
+      padding: 16px 18px; font-size: 13px;
+    }
+    #TOC::before {
+      content: "目录"; display: block; font-size: 12px; font-weight: 700;
+      color: var(--qp-muted); letter-spacing: 0.08em; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--qp-line);
+    }
+    #TOC ul { list-style: none; padding-left: 12px; margin: 4px 0; }
+    #TOC > ul { padding-left: 0; }
+    #TOC li { margin: 5px 0; }
+    #TOC a { color: var(--qp-muted); }
+    #TOC a:hover { color: var(--qp-accent); }
+    main { min-width: 0; max-width: 82ch; }
+    header#title-block-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--qp-line); }
+    header#title-block-header h1.title { font-size: clamp(1.9rem, 3.2vw, 2.55rem); margin: 0 0 10px; line-height: 1.25; }
+    header#title-block-header .subtitle { color: var(--qp-muted); margin: 0 0 8px; font-size: 1.05rem; }
+    header#title-block-header .meta { font-size: 12.5px; color: var(--qp-muted); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    h1, h2, h3, h4 { color: #F8FAFC; scroll-margin-top: 84px; }
+    h2 { font-size: 1.45rem; margin: 2.2em 0 0.8em; padding-bottom: 8px; border-bottom: 1px solid var(--qp-line); }
+    h3 { font-size: 1.15rem; margin: 1.6em 0 0.6em; color: #BAE6FD; }
+    p, li { color: #D4DFEC; }
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em;
+      background: var(--qp-surface-2); padding: 2px 6px; border-radius: 5px; color: #7DD3FC;
+    }
+    pre {
+      background: #0A111D; border: 1px solid var(--qp-line); border-radius: var(--qp-radius);
+      padding: 16px 18px; overflow-x: auto; line-height: 1.55;
+    }
+    pre code { background: transparent; padding: 0; color: #E2E8F0; font-size: 13px; }
+    .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--qp-line); border-radius: var(--qp-radius); }
+    table { width: 100%; border-collapse: collapse; background: var(--qp-surface); font-size: 13.5px; margin: 16px 0; display: block; overflow-x: auto; }
+    th, td { padding: 10px 14px; border: 1px solid var(--qp-line); text-align: left; vertical-align: top; }
+    th { background: var(--qp-surface-2); color: #E2E8F0; font-weight: 600; white-space: nowrap; }
+    blockquote {
+      margin: 18px 0; padding: 12px 18px; border-left: 3px solid var(--qp-accent);
+      background: var(--qp-surface); border-radius: 0 var(--qp-radius) var(--qp-radius) 0; color: var(--qp-muted);
+    }
+    img { max-width: 100%; height: auto; border-radius: var(--qp-radius); border: 1px solid var(--qp-line); }
+    footer.qp-footer {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 24px;
+      border-top: 1px solid var(--qp-line); color: var(--qp-muted); font-size: 13px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    @media (max-width: 960px) {
+      .qp-layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px 56px; }
+      #TOC { position: static; max-height: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+  <script>
+    window.__QPULSE_SITE__ = {
+      hubUrl: "index.html",
+      qstructUrl: "../qstruct-core/index.html",
+      lwcUrl: "../lwc-ta-primitives/index.html",
+      baseRoute: "/qpulse",
+      feedbackUrl: "https://github.com/lb1121/lwc-ta-primitives/issues"
+    };
+  </script>
+</head>
+<body>
+  <nav class="qp-nav" aria-label="QPulse 生态导航">
+    <div class="qp-nav-inner">
+      <a class="qp-brand" href="/qpulse/lwc-ta-primitives/">
+        <img src="/qpulse/lwc-ta-primitives/assets/logo-mark.svg" alt="QPulse Logo" width="24" height="24" style="border:0" />
+        <span>QPulse 文档中心</span>
+      </a>
+      <div class="qp-links">
+        <a href="/qpulse">QPulse 总入口</a>
+        <a href="/qpulse/qstruct-core/">qstruct-core</a>
+        <a href="/qpulse/lwc-ta-primitives/">lwc-ta-primitives</a>
+        <a class="active" href="/qpulse/lwc-ta-primitives/manual.html">完整技术手册</a>
+        <a href="https://github.com/lb1121/lwc-ta-primitives/issues">提交 Issue</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="qp-layout">
+        <nav id="TOC" role="doc-toc" aria-label="文档目录">
+      <ul>
+      <li><a href="#1-架构原则与依赖隔离"
+      id="toc-1-架构原则与依赖隔离">1. 架构原则与依赖隔离</a></li>
+      <li><a href="#2-5-大核心子路径与-api-详解"
+      id="toc-2-5-大核心子路径与-api-详解">2. 5 大核心子路径与 API
+      详解</a>
+      <ul>
+      <li><a href="#21-qpulselwc-ta-primitivescore170-kb-gz"
+      id="toc-21-qpulselwc-ta-primitivescore170-kb-gz">2.1
+      <code>@qpulse/lwc-ta-primitives/core</code>（<code>1.70 KB gz</code>）</a></li>
+      <li><a href="#22-qpulselwc-ta-primitiveschannel294-kb-gz"
+      id="toc-22-qpulselwc-ta-primitiveschannel294-kb-gz">2.2
+      <code>@qpulse/lwc-ta-primitives/channel</code>（<code>2.94 KB gz</code>）</a></li>
+      <li><a href="#23-qpulselwc-ta-primitivesstructure822-kb-gz"
+      id="toc-23-qpulselwc-ta-primitivesstructure822-kb-gz">2.3
+      <code>@qpulse/lwc-ta-primitives/structure</code>（<code>8.22 KB gz</code>）</a></li>
+      <li><a href="#24-qpulselwc-ta-primitiveschanlun430-kb-gz"
+      id="toc-24-qpulselwc-ta-primitiveschanlun430-kb-gz">2.4
+      <code>@qpulse/lwc-ta-primitives/chanlun</code>（<code>4.30 KB gz</code>）</a></li>
+      <li><a href="#25-qpulselwc-ta-primitivesdrawings499-kb-gz"
+      id="toc-25-qpulselwc-ta-primitivesdrawings499-kb-gz">2.5
+      <code>@qpulse/lwc-ta-primitives/drawings</code>（<code>4.99 KB gz</code>）</a></li>
+      </ul></li>
+      <li><a href="#3-分钟线时间戳规范重要"
+      id="toc-3-分钟线时间戳规范重要">3.
+      分钟线时间戳规范（重要）</a></li>
+      <li><a href="#4-vue-3-适配层qpulselwc-ta-vue"
+      id="toc-4-vue-3-适配层qpulselwc-ta-vue">4. Vue 3
+      适配层（<code>@qpulse/lwc-ta-vue</code>）</a></li>
+      <li><a href="#5-mcp-工具3-个与一键-ai-配置"
+      id="toc-5-mcp-工具3-个与一键-ai-配置">5. MCP 工具（3 个）与一键 AI
+      配置</a></li>
+      <li><a href="#6-性能基准与复现" id="toc-6-性能基准与复现">6.
+      性能基准与复现</a></li>
+      <li><a href="#7-许可与反馈" id="toc-7-许可与反馈">7.
+      许可与反馈</a></li>
+      </ul>
+    </nav>
+        <main>
+      <header id="title-block-header">
+        <h1 class="title">@qpulse/lwc-ta-primitives 完整技术手册</h1>
+        <p class="subtitle">高性能 Lightweight Charts v5
+技术分析、中枢几何与交互式画线原语（Apache-2.0）</p>
+        <p class="meta">版本 0.1.0 · 更新 2027-01-02 · 由 Pandoc 编译 · 联系与反馈请走 <a href="https://github.com/lb1121/lwc-ta-primitives/issues">GitHub Issues</a></p>
+      </header>
+      <h2 id="1-架构原则与依赖隔离">1. 架构原则与依赖隔离</h2>
+      <p><code>@qpulse/lwc-ta-primitives</code> 工作区包含 4
+      个独立可发布的 npm 包，全部采用宽松的 <strong>Apache-2.0</strong>
+      协议，允许闭源商业嵌入：</p>
+      <table>
+      <thead>
+      <tr>
+      <th>包名</th>
+      <th>职责</th>
+      <th>体积（gzip）</th>
+      <th>运行时依赖</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>@qpulse/lwc-ta-primitives</code></td>
+      <td>5 大树摇子路径画布原语</td>
+      <td><strong><code>22.15 KB gz</code></strong></td>
+      <td>仅
+      <code>peerDependencies: lightweight-charts ^5.1.0</code></td>
+      </tr>
+      <tr>
+      <td><code>@qpulse/lwc-ta-vue</code></td>
+      <td>Vue 3 组合式 API、存储适配器与悬浮提示组件</td>
+      <td><strong><code>2.54 KB gz</code></strong></td>
+      <td><code>vue ^3.5</code>、<code>lightweight-charts ^5.1</code></td>
+      </tr>
+      <tr>
+      <td><code>@qpulse/lwc-ta-mcp</code></td>
+      <td>3 个 stdio MCP 工具（零克隆接入与载荷校验）</td>
+      <td>零依赖</td>
+      <td>Node.js &gt;= 20</td>
+      </tr>
+      <tr>
+      <td><code>@qpulse/lwc-ta-cli</code></td>
+      <td>5 大 AI 宿主一键配置与 Skill 安装 CLI</td>
+      <td>零依赖</td>
+      <td>Node.js &gt;= 20</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>核心包 <code>@qpulse/lwc-ta-primitives/src/</code> 严格禁止引入
+      <code>vue</code>、<code>pinia</code>、<code>element-plus</code>、<code>axios</code>、<code>echarts</code>
+      以及 <code>localStorage</code> / <code>sessionStorage</code> /
+      <code>indexedDB</code>，通过 Vitest 边界测试
+      <code>packageBoundary.spec.ts</code> 自动守卫。</p>
+      <h2 id="2-5-大核心子路径与-api-详解">2. 5 大核心子路径与 API
+      详解</h2>
+      <h3 id="21-qpulselwc-ta-primitivescore170-kb-gz">2.1
+      <code>@qpulse/lwc-ta-primitives/core</code>（<code>1.70 KB gz</code>）</h3>
+      <ul>
+      <li><strong><code>createCoordinateHelper(chart, series)</code></strong>：封装
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(\log N)</annotation></semantics></math>
+      二分时间轴查找
+      <code>findBarIndexAtOrBefore</code>、逻辑索引到屏幕坐标映射与防越界保护。</li>
+      <li><strong><code>cullByLogicalRange(items, range, getStart, getEnd, pad)</code></strong>：只渲染落在当前视口逻辑区间
+      <code>[from - pad, to + pad]</code>
+      内的几何对象；对跨越整个视口的长趋势线与活跃中枢右延引导线始终保留绘制，不因端点出屏而消失。</li>
+      <li><strong><code>resolveStructureTheme</code> /
+      <code>readCssThemeTokens</code></strong>：支持显式注入纯对象主题令牌（跳过
+      DOM 读取），兼容 SSR 与离线测试。</li>
+      </ul>
+      <h3 id="22-qpulselwc-ta-primitiveschannel294-kb-gz">2.2
+      <code>@qpulse/lwc-ta-primitives/channel</code>（<code>2.94 KB gz</code>）</h3>
+      <ul>
+      <li><strong><code>calcDualEmaChannel(bars)</code></strong>：在前端直接计算
+      25/90 双 EMA 高低轨并输出客观趋势区态枚举（<code>ABOVE_BOTH</code>
+      等）。</li>
+      <li><strong><code>DualEmaChannelPrimitive</code></strong>：以
+      <code>useBitmapCoordinateSpace</code> +
+      <code>hpr</code>/<code>vpr</code>
+      缩放绘制双通道填充带与斜纹过渡区，支持自定义
+      <code>zoneLabels</code>。</li>
+      <li><strong><code>ExhaustionCountPrimitive</code> &amp;
+      <code>ExhaustionCountPaneView</code></strong>：绘制九转 Setup-9
+      数字标记（自动过滤未完成的历史碎片序列，仅保留完整到达 9
+      的序列与末段活跃序列）。</li>
+      </ul>
+      <h3 id="23-qpulselwc-ta-primitivesstructure822-kb-gz">2.3
+      <code>@qpulse/lwc-ta-primitives/structure</code>（<code>8.22 KB gz</code>）</h3>
+      <ul>
+      <li><strong><code>QuantStructurePrimitive</code></strong>：挂载于
+      MACD 副图 DIF
+      <code>LineSeries</code>，统一编排三类视图层：<code>QuantStructurePaneView</code>（背离/钝化/消失药丸）、<code>QuantDivergencePaneView</code>（连线）、<code>TrendChannelPaneView</code>。</li>
+      <li><strong><code>layoutStructureLabels</code></strong>：多车道矩形防碰撞排版引擎，避免相邻周期的顶底结构标签相互遮挡。</li>
+      <li><strong><code>buildStructureTooltipRows</code> &amp;
+      <code>badgeText</code></strong>：生成含 <code>preview</code> /
+      <code>forming</code> / <code>confirmed</code> /
+      <code>vanished</code> 状态标识的结构悬浮详情行；载荷末根
+      <code>confirmed=false</code> 时自动按未收盘预览提示。</li>
+      </ul>
+      <h3 id="24-qpulselwc-ta-primitiveschanlun430-kb-gz">2.4
+      <code>@qpulse/lwc-ta-primitives/chanlun</code>（<code>4.30 KB gz</code>）</h3>
+      <ul>
+      <li><strong><code>FractalCenterPrimitive</code></strong>：一站式编排
+      <code>FractalPaneView</code>（顶底分型）、<code>BiPaneView</code>（笔）、<code>SegmentPaneView</code>（线段）、<code>ZhongshuPaneView</code>（<code>[ZD, ZG]</code>
+      中枢矩形 + 右延价格引导线）、<code>BuySellPaneView</code>（1/2/3
+      类买卖点）。</li>
+      <li>提供独立显隐开关：<code>setBiVisible</code>、<code>setSegmentVisible</code>、<code>setZhongshuVisible</code>、<code>setBuySellVisible</code>，以及
+      <code>setBarTimes</code> 与回放游标
+      <code>setCursorTimeIndex</code>。</li>
+      </ul>
+      <h3 id="25-qpulselwc-ta-primitivesdrawings499-kb-gz">2.5
+      <code>@qpulse/lwc-ta-primitives/drawings</code>（<code>4.99 KB gz</code>）</h3>
+      <ul>
+      <li><strong><code>InteractiveDrawingPrimitive</code></strong>：支持趋势线、水平线、射线、平行通道、矩形框、斐波那契黄金口袋（<code>0.618/0.65</code>）、垂直时间线、测幅标尺与盈亏比框；内置暗色防撞色主题、选中高亮、吸附与草稿预览。</li>
+      <li><strong><code>drawingGeometry.ts</code></strong>：纯函数几何工具箱（<code>fibLevels</code>、<code>channelParallel</code>、<code>distToSegment</code>、<code>magnetPrice</code>、<code>measureMetrics</code>、<code>rrMetrics</code>、<code>rayEnd</code>）。</li>
+      <li><strong><code>DrawingStorageAdapter</code> 5
+      方法契约</strong>：<code>list</code>、<code>create</code>、<code>update?</code>、<code>remove</code>、<code>clear</code>，与后端数据库完全解耦。</li>
+      </ul>
+      <h2 id="3-分钟线时间戳规范重要">3. 分钟线时间戳规范（重要）</h2>
+      <p>Lightweight Charts v5 对日线及以上周期接受
+      <code>'YYYY-MM-DD'</code>
+      字符串，但对<strong>分钟线（intraday）强制要求传入 Unix
+      秒整数（<code>number</code>）</strong>。传入
+      <code>'2026-07-18 14:30'</code> 会导致时间轴报错或错位。可使用 MCP
+      工具 <code>lwc_ta_validate_payload</code> 自动校验。</p>
+      <h2 id="4-vue-3-适配层qpulselwc-ta-vue">4. Vue 3
+      适配层（<code>@qpulse/lwc-ta-vue</code>）</h2>
+      <div class="sourceCode" id="cb1"><pre
+      class="sourceCode ts"><code class="sourceCode typescript"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> <span class="st">&#39;@qpulse/lwc-ta-vue/style.css&#39;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> { useKlineChart<span class="op">,</span> useDrawingController<span class="op">,</span> StructureTooltip } <span class="im">from</span> <span class="st">&#39;@qpulse/lwc-ta-vue&#39;</span></span></code></pre></div>
+      <ul>
+      <li><code>useKlineChart</code>：统一管理主副图生命周期、ResizeObserver
+      与视口联动。</li>
+      <li><code>useDrawingController</code>：将鼠标绘制、拖拽编辑、磁吸与
+      <code>DrawingStorageAdapter</code> 持久化（内置 Memory /
+      LocalStorage / REST 示例）解耦封装。</li>
+      <li><code>StructureTooltip.vue</code>：开箱即用的响应式悬浮详情组件（样式独立打包至
+      <code>dist/lwc-ta-vue.css</code>）。</li>
+      </ul>
+      <h2 id="5-mcp-工具3-个与一键-ai-配置">5. MCP 工具（3 个）与一键 AI
+      配置</h2>
+      <div class="sourceCode" id="cb2"><pre
+      class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> <span class="at">-y</span> @qpulse/lwc-ta-mcp</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npx</span> @qpulse/lwc-ta-cli init-ai <span class="at">--client</span> claude <span class="at">--print-only</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> packages/lwc-ta-mcp/bin/lwc-ta-mcp.mjs <span class="at">--check</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> packages/lwc-ta-cli/bin/lwc-ta-cli.mjs <span class="at">--check</span></span></code></pre></div>
+      <table>
+      <thead>
+      <tr>
+      <th>MCP 工具名</th>
+      <th>功能</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>lwc_ta_list_primitives</code></td>
+      <td>返回全部 5 个子路径导出清单与实测体积预算</td>
+      </tr>
+      <tr>
+      <td><code>lwc_ta_generate_integration</code></td>
+      <td>按白名单参数生成框架无关或 Vue 3
+      集成代码与存储适配器模板（防注入校验）</td>
+      </tr>
+      <tr>
+      <td><code>lwc_ta_validate_payload</code></td>
+      <td>校验中枢 <code>zg &gt;= zd</code>、索引越界、分钟线 Unix
+      秒时间戳等载荷契约</td>
+      </tr>
+      </tbody>
+      </table>
+      <h2 id="6-性能基准与复现">6. 性能基准与复现</h2>
+      <p>在 <code>100,000</code> 根 K
+      线压测（<code>viewportPerf100k.spec.ts</code>）与
+      <code>vite build</code> 下的实测结果：</p>
+      <ul>
+      <li><strong>Core 整包 gzip
+      体积</strong>：<code>22.15 KB gz</code>（<code>/core 1.70</code> +
+      <code>/channel 2.94</code> + <code>/structure 8.22</code> +
+      <code>/chanlun 4.30</code> + <code>/drawings 4.99</code>）</li>
+      <li><strong><code>@qpulse/lwc-ta-vue</code>
+      体积</strong>：<code>2.54 KB gz</code>（JS <code>2.25 KB</code> +
+      CSS <code>0.30 KB</code>）</li>
+      <li><strong>100,000
+      根联合渲染中位耗时</strong>：<code>1.010 ms/帧</code>（远优于
+      <code>&lt; 4 ms</code> / <code>≥55 FPS</code> 预算）</li>
+      <li><strong>10,000
+      次二分查找耗时</strong>：<code>1.263 ms</code></li>
+      </ul>
+      <h2 id="7-许可与反馈">7. 许可与反馈</h2>
+      <ul>
+      <li>协议：<strong>Apache-2.0</strong>（允许闭源商业使用）</li>
+      <li>问题与功能建议：<a
+      href="https://github.com/lb1121/lwc-ta-primitives/issues">https://github.com/lb1121/lwc-ta-primitives/issues</a></li>
+      <li>私密安全漏洞报告：<a
+      href="https://github.com/lb1121/lwc-ta-primitives/security/advisories/new">https://github.com/lb1121/lwc-ta-primitives/security/advisories/new</a></li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="qp-footer">
+    <span>QPulse 开源量化体系 · 维护者 lb1121</span>
+    <span>纯计算与可视化工具，不构成任何投资建议 · 问题反馈：<a href="https://github.com/lb1121/lwc-ta-primitives/issues">GitHub Issues</a></span>
+  </footer>
+</body>
+</html>

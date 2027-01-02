@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" role="img" aria-label="qstruct-core 3-layer architecture diagram">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="420" rx="12" fill="#0B1220"/>
+  <rect x="1" y="1" width="1118" height="418" rx="11" fill="none" stroke="#22324F" stroke-width="1.5"/>
+
+  <text x="32" y="38" fill="#F4F7FB" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" font-weight="700">QPulse qstruct-core — 3-Layer Deterministic Architecture</text>
+  <text x="32" y="58" fill="#9AA8C2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">Pure Python stdlib kernel · Zero network/telemetry · Causal operators isolated from retrospective display geometry</text>
+
+  <!-- Layer 1: Input & Normalization -->
+  <rect x="32" y="84" width="210" height="296" rx="10" fill="#101A2E" stroke="#283C5F" stroke-width="1.3"/>
+  <text x="50" y="112" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">LAYER 1 · BYOD INPUT</text>
+  <rect x="48" y="132" width="178" height="62" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="62" y="156" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="700">BarRecord / dict</text>
+  <text x="62" y="177" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">Optional pandas duck-type</text>
+  <rect x="48" y="210" width="178" height="72" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="62" y="234" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">normalize_bar_records</text>
+  <text x="62" y="255" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">Finite NaN-skipping guard</text>
+  <text x="62" y="272" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">confirmed_last_bar flag</text>
+  <rect x="48" y="298" width="178" height="64" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="62" y="322" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">StructureConfig</text>
+  <text x="62" y="343" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">Immutable + snapshot()</text>
+
+  <!-- Layer 2: Deterministic Kernel -->
+  <rect x="282" y="84" width="494" height="296" rx="10" fill="#101A2E" stroke="#283C5F" stroke-width="1.3"/>
+  <text x="300" y="112" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">LAYER 2 · DETERMINISTIC COMPUTE KERNEL (STDLIB ONLY)</text>
+
+  <rect x="300" y="132" width="222" height="86" rx="6" fill="#0B1220" stroke="#1E3A5F"/>
+  <text x="314" y="156" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">math_core.py</text>
+  <text x="314" y="176" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">MACD + Decimal quantize()</text>
+  <text x="314" y="196" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">O(1) solve_critical_prices</text>
+
+  <rect x="536" y="132" width="222" height="86" rx="6" fill="#0B1220" stroke="#1E3A5F"/>
+  <text x="550" y="156" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">structure_fsm.py</text>
+  <text x="550" y="176" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">7-state causal FSM (42.9 ms)</text>
+  <text x="550" y="196" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">preview=True, triggered=False</text>
+
+  <rect x="300" y="232" width="222" height="68" rx="6" fill="#0B1220" stroke="#1E3A5F"/>
+  <text x="314" y="255" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">exhaustion + channel</text>
+  <text x="314" y="276" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">Setup-9 · Dual-EMA · SMA-Sigma</text>
+
+  <rect x="536" y="232" width="222" height="68" rx="6" fill="#0B1220" stroke="#1E3A5F"/>
+  <text x="550" y="255" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">pit_audit.py</text>
+  <text x="550" y="276" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">Prefix invariance + AST scan</text>
+
+  <rect x="300" y="312" width="458" height="52" rx="6" fill="#171316" stroke="#78350F"/>
+  <text x="314" y="335" fill="#FBBF24" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">fractal_geometry + center_pivots [DISPLAY ONLY: pit_safe=False]</text>
+  <text x="314" y="353" fill="#CBD5E1" font-family="-apple-system,sans-serif" font-size="11.5">Fixed [ZD, ZG] pivot centers · 24.2 ms / 2k bars · to_annotations() schema v2</text>
+
+  <!-- Layer 3: Outputs & Agent Surfaces -->
+  <rect x="816" y="84" width="272" height="296" rx="10" fill="#101A2E" stroke="#283C5F" stroke-width="1.3"/>
+  <text x="834" y="112" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">LAYER 3 · CONTRACTS &amp; AI</text>
+
+  <rect x="834" y="132" width="236" height="66" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="848" y="156" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">JSON Schema &amp; Annotations</text>
+  <text x="848" y="177" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">Strict RFC-8259 (no NaN)</text>
+
+  <rect x="834" y="212" width="236" height="72" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="848" y="236" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">qstruct-mcp (5 BYOD tools)</text>
+  <text x="848" y="257" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">stdio JSON-RPC · bench · audit</text>
+
+  <rect x="834" y="298" width="236" height="64" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="848" y="322" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">Skills + CLI + Plugins</text>
+  <text x="848" y="343" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">init-ai · llms.txt · CapabilityGate</text>
+
+  <!-- Connectors -->
+  <line x1="242" y1="175" x2="280" y2="175" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="242" y1="266" x2="280" y2="266" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="776" y1="165" x2="814" y2="165" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="776" y1="248" x2="814" y2="248" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="776" y1="336" x2="814" y2="336" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow-amber)"/>
+</svg>

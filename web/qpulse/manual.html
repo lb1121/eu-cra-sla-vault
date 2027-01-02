@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QPulse 开源量化体系总览与部署手册 — QPulse 技术手册</title>
+  <meta name="description" content="QPulse 开源量化体系完整中文技术手册，由 Pandoc 自动编译生成。" />
+  <meta name="robots" content="index, follow" />
+  <meta name="qpulse-domain" content="shieldlab.top" />
+  <meta name="qpulse-base-route" content="/qpulse" />
+  <style>
+    :root {
+      --qp-bg: #070C14;
+      --qp-surface: #0E1624;
+      --qp-surface-2: #121E31;
+      --qp-line: #1E2D42;
+      --qp-ink: #E8EFF8;
+      --qp-muted: #93A7BF;
+      --qp-accent: #38BDF8;
+      --qp-ok: #34D399;
+      --qp-warn: #FBBF24;
+      --qp-radius: 10px;
+      --qp-max-w: 1320px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 86% 0%, rgba(14,165,233,0.12), transparent 36%), var(--qp-bg);
+      color: var(--qp-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      line-height: 1.72;
+      font-size: 15px;
+    }
+    a { color: var(--qp-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--qp-accent); outline-offset: 2px; }
+    .qp-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7,12,20,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--qp-line);
+    }
+    .qp-nav-inner {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 12px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .qp-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--qp-ink); }
+    .qp-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
+    .qp-links a { color: var(--qp-muted); }
+    .qp-links a.active, .qp-links a:hover { color: var(--qp-accent); text-decoration: none; }
+    .qp-layout {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 28px 24px 72px;
+      display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 36px; align-items: start;
+    }
+    #TOC {
+      position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto;
+      background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius);
+      padding: 16px 18px; font-size: 13px;
+    }
+    #TOC::before {
+      content: "目录"; display: block; font-size: 12px; font-weight: 700;
+      color: var(--qp-muted); letter-spacing: 0.08em; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--qp-line);
+    }
+    #TOC ul { list-style: none; padding-left: 12px; margin: 4px 0; }
+    #TOC > ul { padding-left: 0; }
+    #TOC li { margin: 5px 0; }
+    #TOC a { color: var(--qp-muted); }
+    #TOC a:hover { color: var(--qp-accent); }
+    main { min-width: 0; max-width: 82ch; }
+    header#title-block-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--qp-line); }
+    header#title-block-header h1.title { font-size: clamp(1.9rem, 3.2vw, 2.55rem); margin: 0 0 10px; line-height: 1.25; }
+    header#title-block-header .subtitle { color: var(--qp-muted); margin: 0 0 8px; font-size: 1.05rem; }
+    header#title-block-header .meta { font-size: 12.5px; color: var(--qp-muted); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    h1, h2, h3, h4 { color: #F8FAFC; scroll-margin-top: 84px; }
+    h2 { font-size: 1.45rem; margin: 2.2em 0 0.8em; padding-bottom: 8px; border-bottom: 1px solid var(--qp-line); }
+    h3 { font-size: 1.15rem; margin: 1.6em 0 0.6em; color: #BAE6FD; }
+    p, li { color: #D4DFEC; }
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em;
+      background: var(--qp-surface-2); padding: 2px 6px; border-radius: 5px; color: #7DD3FC;
+    }
+    pre {
+      background: #0A111D; border: 1px solid var(--qp-line); border-radius: var(--qp-radius);
+      padding: 16px 18px; overflow-x: auto; line-height: 1.55;
+    }
+    pre code { background: transparent; padding: 0; color: #E2E8F0; font-size: 13px; }
+    .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--qp-line); border-radius: var(--qp-radius); }
+    table { width: 100%; border-collapse: collapse; background: var(--qp-surface); font-size: 13.5px; margin: 16px 0; display: block; overflow-x: auto; }
+    th, td { padding: 10px 14px; border: 1px solid var(--qp-line); text-align: left; vertical-align: top; }
+    th { background: var(--qp-surface-2); color: #E2E8F0; font-weight: 600; white-space: nowrap; }
+    blockquote {
+      margin: 18px 0; padding: 12px 18px; border-left: 3px solid var(--qp-accent);
+      background: var(--qp-surface); border-radius: 0 var(--qp-radius) var(--qp-radius) 0; color: var(--qp-muted);
+    }
+    img { max-width: 100%; height: auto; border-radius: var(--qp-radius); border: 1px solid var(--qp-line); }
+    footer.qp-footer {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 24px;
+      border-top: 1px solid var(--qp-line); color: var(--qp-muted); font-size: 13px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    @media (max-width: 960px) {
+      .qp-layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px 56px; }
+      #TOC { position: static; max-height: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+  <script>
+    window.__QPULSE_SITE__ = {
+      hubUrl: "index.html",
+      qstructUrl: "../qstruct-core/index.html",
+      lwcUrl: "../lwc-ta-primitives/index.html",
+      baseRoute: "/qpulse",
+      feedbackUrl: "https://github.com/lb1121/qpulse/issues"
+    };
+  </script>
+</head>
+<body>
+  <nav class="qp-nav" aria-label="QPulse 生态导航">
+    <div class="qp-nav-inner">
+      <a class="qp-brand" href="/qpulse">
+        <img src="/qpulse/assets/logo-mark.svg" alt="QPulse Logo" width="24" height="24" style="border:0" />
+        <span>QPulse 文档中心</span>
+      </a>
+      <div class="qp-links">
+        <a href="/qpulse">QPulse 总入口</a>
+        <a href="/qpulse/qstruct-core/">qstruct-core</a>
+        <a href="/qpulse/lwc-ta-primitives/">lwc-ta-primitives</a>
+        <a class="active" href="/qpulse/manual.html">完整技术手册</a>
+        <a href="https://github.com/lb1121/qpulse/issues">提交 Issue</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="qp-layout">
+        <nav id="TOC" role="doc-toc" aria-label="文档目录">
+      <ul>
+      <li><a href="#1-品牌定位与仓库拓扑"
+      id="toc-1-品牌定位与仓库拓扑">1. 品牌定位与仓库拓扑</a></li>
+      <li><a href="#2-算绘分离数据契约byod"
+      id="toc-2-算绘分离数据契约byod">2.
+      算绘分离数据契约（BYOD）</a></li>
+      <li><a href="#3-沪深-300-指数000300sh实盘演示说明"
+      id="toc-3-沪深-300-指数000300sh实盘演示说明">3. 沪深 300
+      指数（<code>000300.SH</code>）实盘演示说明</a></li>
+      <li><a href="#4-个人顶级域名指定路由挂载指南"
+      id="toc-4-个人顶级域名指定路由挂载指南">4.
+      个人顶级域名指定路由挂载指南</a>
+      <ul>
+      <li><a href="#nginx-挂载示例" id="toc-nginx-挂载示例">Nginx
+      挂载示例</a></li>
+      <li><a href="#caddy-挂载示例" id="toc-caddy-挂载示例">Caddy
+      挂载示例</a></li>
+      <li><a href="#cloudflare-pages--vercel"
+      id="toc-cloudflare-pages--vercel">Cloudflare Pages /
+      Vercel</a></li>
+      </ul></li>
+      <li><a href="#5-双许可矩阵与商业边界"
+      id="toc-5-双许可矩阵与商业边界">5. 双许可矩阵与商业边界</a></li>
+      <li><a href="#6-免责与非官方关联声明"
+      id="toc-6-免责与非官方关联声明">6. 免责与非官方关联声明</a></li>
+      </ul>
+    </nav>
+        <main>
+      <header id="title-block-header">
+        <h1 class="title">QPulse 开源量化体系总览与部署手册</h1>
+        <p class="subtitle">严格因果计算内核（qstruct-core）× 十万 K
+线画布原语（@qpulse/lwc-ta-primitives）</p>
+        <p class="meta">版本 0.1.0 · 更新 2027-01-02 · 由 Pandoc 编译 · 联系与反馈请走 <a href="https://github.com/lb1121/qpulse/issues">GitHub Issues</a></p>
+      </header>
+      <h2 id="1-品牌定位与仓库拓扑">1. 品牌定位与仓库拓扑</h2>
+      <p><strong>QPulse（量化脉搏 / Quantitative Pulse）</strong>
+      是由个人开发者 <code>lb1121</code>
+      独立维护的开源量化工程品牌与统一门户。目前不设立独立 GitHub
+      Organization，全部仓库统一归属于
+      <code>https://github.com/lb1121/*</code>，通过
+      <code>lb1121/qpulse</code>
+      门户仓提供跨仓库双向导航、统一品牌资产、实盘演示 GIF 与 Pandoc
+      编译的技术手册。</p>
+      <table>
+      <thead>
+      <tr>
+      <th>仓库</th>
+      <th>定位</th>
+      <th>运行时依赖</th>
+      <th>许可协议</th>
+      <th>反馈与咨询</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>lb1121/qpulse</code></td>
+      <td>生态总入口、品牌资产、端到端演示、Pandoc 技术手册</td>
+      <td>纯静态资产</td>
+      <td><code>Apache-2.0</code></td>
+      <td>GitHub Issues</td>
+      </tr>
+      <tr>
+      <td><code>lb1121/qstruct-core</code></td>
+      <td>零依赖严格 Point-in-Time Python 结构与闭式临界价计算内核</td>
+      <td>Python 3.10+（0 必选依赖）</td>
+      <td><code>AGPL-3.0-or-later OR LicenseRef-Commercial</code></td>
+      <td>GitHub Issues</td>
+      </tr>
+      <tr>
+      <td><code>lb1121/lwc-ta-primitives</code></td>
+      <td>框架无关 Lightweight Charts v5 原语 + Vue 3 适配 +
+      MCP/CLI</td>
+      <td>TypeScript / LWC v5（核心 <code>22.15 KB gz</code>）</td>
+      <td><code>Apache-2.0</code></td>
+      <td>GitHub Issues</td>
+      </tr>
+      </tbody>
+      </table>
+      <h2 id="2-算绘分离数据契约byod">2. 算绘分离数据契约（BYOD）</h2>
+      <p>QPulse 全系遵循 <strong>Bring Your Own Data（BYOD）</strong>
+      原则：不内置任何行情源、不发起任何网络请求、零遥测上报。</p>
+      <ol type="1">
+      <li><strong>输入层（调用方提供）</strong>：OHLCV 序列
+      <code>{ t/time, open, high, low, close, volume }</code>。分钟线喂给
+      Lightweight Charts v5 时必须为 <strong>Unix
+      秒整数（<code>number</code>）</strong>，不可直接传入带时分的字符串。</li>
+      <li><strong>因果计算层（<code>qstruct-core</code>）</strong>：对每根已收盘
+      K 线执行确定性状态转移；当末根尚未收盘时显式传入
+      <code>confirmed_last_bar=False</code>，强制输出
+      <code>preview=True, triggered=False</code>。</li>
+      <li><strong>几何展示层（<code>@qpulse/lwc-ta-primitives</code>）</strong>：接收计算层输出的
+      JSON 结构列表，按 <code>ISeriesPrimitive</code>
+      双坐标空间执行视口逻辑区间裁剪与 HiDPI
+      缩放渲染。回溯展示类结构（如分型/笔/线段/中枢）在内核侧显式标注
+      <code>pit_safe=False</code>，与因果状态机物理隔离。</li>
+      </ol>
+      <h2 id="3-沪深-300-指数000300sh实盘演示说明">3. 沪深 300
+      指数（<code>000300.SH</code>）实盘演示说明</h2>
+      <p>仓库内附的两组演示动图均基于真实公开 <strong>沪深 300
+      指数（<code>sh000300</code>，240 根日线）</strong>，经由
+      <code>qstruct-core</code> 实时计算与构建后的
+      <code>@qpulse/lwc-ta-primitives</code> 在真实 Chromium
+      引擎中渲染截取：</p>
+      <ul>
+      <li><code>assets/csi300-lwc-showcase.gif</code>（<code>1200×675</code>）：展示双
+      EMA 趋势通道与九转 Setup-9、MACD
+      背离结构叠加、缠论分型/笔/线段/<code>[ZD, ZG]</code>
+      中枢与买卖点、交互式斐波那契/趋势线/矩形画线，以及全图层视口裁剪效果。</li>
+      <li><code>assets/csi300-qstruct-pit.gif</code>（<code>1200×675</code>）：展示因果
+      MACD 与 <code>Decimal</code>
+      精确台阶截断、<code>confirmed_last_bar=False</code>
+      预览隔离、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>
+      闭式临界价反解与多截点动态前缀不变性审计（PASS · 0 漂移）。</li>
+      </ul>
+      <h2 id="4-个人顶级域名指定路由挂载指南">4.
+      个人顶级域名指定路由挂载指南</h2>
+      <p>运行构建脚本即可生成零构建、可直接挂载到任意个人顶级域名指定路由（默认
+      <code>/qpulse</code>）的静态站点包：</p>
+      <div class="sourceCode" id="cb1"><pre
+      class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3.11</span> scripts/build_pandoc_docs.py <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-site</span> ../oss-exports/personal-homepage-site <span class="dt">\</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--base-route</span> /qpulse <span class="dt">\</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--site-domain</span> example.com</span></code></pre></div>
+      <p>输出目录结构与路由映射见 <code>ROUTE_MANIFEST.json</code>：</p>
+      <table>
+      <thead>
+      <tr>
+      <th>挂载路由</th>
+      <th>文件</th>
+      <th>内容</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>/qpulse/</code></td>
+      <td><code>index.html</code></td>
+      <td>QPulse 中文生态总入口介绍页</td>
+      </tr>
+      <tr>
+      <td><code>/qpulse/manual.html</code></td>
+      <td><code>manual.html</code></td>
+      <td>本总览手册（Pandoc HTML5 + 侧边目录）</td>
+      </tr>
+      <tr>
+      <td><code>/qpulse/qstruct-core/</code></td>
+      <td><code>qstruct-core/index.html</code></td>
+      <td><code>qstruct-core</code> 中文介绍页</td>
+      </tr>
+      <tr>
+      <td><code>/qpulse/qstruct-core/manual.html</code></td>
+      <td><code>qstruct-core/manual.html</code></td>
+      <td><code>qstruct-core</code> 完整技术手册（Pandoc）</td>
+      </tr>
+      <tr>
+      <td><code>/qpulse/lwc-ta-primitives/</code></td>
+      <td><code>lwc-ta-primitives/index.html</code></td>
+      <td><code>@qpulse/lwc-ta-primitives</code> 中文介绍页</td>
+      </tr>
+      <tr>
+      <td><code>/qpulse/lwc-ta-primitives/manual.html</code></td>
+      <td><code>lwc-ta-primitives/manual.html</code></td>
+      <td><code>@qpulse/lwc-ta-primitives</code>
+      完整技术手册（Pandoc）</td>
+      </tr>
+      </tbody>
+      </table>
+      <h3 id="nginx-挂载示例">Nginx 挂载示例</h3>
+      <div class="sourceCode" id="cb2"><pre
+      class="sourceCode nginx"><code class="sourceCode nginx"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">location</span> /qpulse/ <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">alias</span> /var/www/personal-homepage-site/qpulse/<span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">index</span> index.html<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">try_files</span> <span class="va">$uri</span> <span class="va">$uri</span>/ =<span class="dv">404</span><span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+      <h3 id="caddy-挂载示例">Caddy 挂载示例</h3>
+      <pre class="caddyfile"><code>handle_path /qpulse/* {
+    root * /var/www/personal-homepage-site/qpulse
+    file_server
+}</code></pre>
+      <h3 id="cloudflare-pages--vercel">Cloudflare Pages / Vercel</h3>
+      <p>直接将 <code>personal-homepage-site/</code> 内的
+      <code>qpulse/</code> 子目录放入站点 <code>public/</code>
+      目录，静态路由即自动生效，且全部相对路径资源与跨仓库文档链接均可正常访问。</p>
+      <h2 id="5-双许可矩阵与商业边界">5. 双许可矩阵与商业边界</h2>
+      <ul>
+      <li><strong>前端渲染与文档门户（<code>Apache-2.0</code>）</strong>：允许自由修改、闭源嵌入与商业
+      SaaS 使用，保留版权与 <code>NOTICE</code> 即可。</li>
+      <li><strong>后端计算内核（<code>AGPL-3.0-or-later OR LicenseRef-Commercial</code>）</strong>：个人研究与兼容开源项目永久免费；若闭源分发或托管
+      SaaS 需豁免 AGPL §13 源码披露义务，可在
+      <code>lb1121/qstruct-core</code> 提交带
+      <code>[Commercial License]</code> 标题的 Issue。</li>
+      </ul>
+      <h2 id="6-免责与非官方关联声明">6. 免责与非官方关联声明</h2>
+      <ul>
+      <li><strong>理论参考</strong>：Gerald Appel (1979) MACD；Thomas R.
+      DeMark (1994)
+      Setup-9；公开量化技术分析文献（含《数字化定量分析》，2009）；TradingView
+      Lightweight Charts v5 (Apache-2.0)。</li>
+      <li><strong>非官方关联</strong>：独立洁净室开源项目，与任何商业交易终端厂商或个人作者均无关联或背书关系。</li>
+      <li><strong>工具属性免责</strong>：仅提供确定性数学计算与几何可视化工具，<strong>不构成任何投资建议、交易信号或仓位指令</strong>。</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="qp-footer">
+    <span>QPulse 开源量化体系 · 维护者 lb1121</span>
+    <span>纯计算与可视化工具，不构成任何投资建议 · 问题反馈：<a href="https://github.com/lb1121/qpulse/issues">GitHub Issues</a></span>
+  </footer>
+</body>
+</html>

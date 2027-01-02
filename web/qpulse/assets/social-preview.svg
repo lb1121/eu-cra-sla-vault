@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none">
+  <defs>
+    <radialGradient id="bg-glow" cx="80%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#070C14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="640" fill="#070C14"/>
+  <rect width="1280" height="640" fill="url(#bg-glow)"/>
+  <g stroke="#182436" stroke-width="1">
+    <path d="M0 160 H1280 M0 320 H1280 M0 480 H1280 M320 0 V640 M640 0 V640 M960 0 V640"/>
+  </g>
+  <rect x="84" y="88" width="84" height="84" rx="18" fill="#0B111C" stroke="#38BDF8" stroke-width="3"/>
+  <rect x="110" y="120" width="32" height="24" rx="3" fill="rgba(52,211,153,0.18)" stroke="#34D399" stroke-width="2.5"/>
+  <path d="M98 148 L112 124 L126 136 L140 110 L154 122" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="140" cy="110" r="6" fill="#34D399"/>
+  <text x="192" y="126" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#7DD3FC">github.com/lb1121/qpulse</text>
+  <text x="192" y="164" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="36" font-weight="800" fill="#F8FAFC">QPulse 开源量化体系</text>
+
+  <text x="84" y="276" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="56" font-weight="800" fill="#F8FAFC">严格因果结构内核 × 十万 K 线画布</text>
+  <text x="84" y="340" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="28" fill="#9FB1C7">qstruct-core (Python 零依赖 PIT)  ·  @qpulse/lwc-ta-primitives (Apache-2.0 LWC v5)</text>
+
+  <rect x="84" y="408" width="340" height="128" rx="14" fill="#0E1624" stroke="#38BDF8" stroke-width="2"/>
+  <text x="112" y="454" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#7DD3FC">qstruct-core</text>
+  <text x="112" y="492" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">67.1 ms / 2,000 根 · 0 依赖</text>
+  <text x="112" y="520" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#93A7BF">AGPL-3.0 OR Commercial · 5 MCP</text>
+
+  <rect x="464" y="408" width="380" height="128" rx="14" fill="#0E1624" stroke="#34D399" stroke-width="2"/>
+  <text x="492" y="454" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#6EE7B7">@qpulse/lwc-ta-primitives</text>
+  <text x="492" y="492" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">1.010 ms/帧 @ 100k K线</text>
+  <text x="492" y="520" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#93A7BF">Apache-2.0 · 22.15 KB gz · 3 MCP</text>
+
+  <rect x="884" y="408" width="312" height="128" rx="14" fill="#0E1624" stroke="#FBBF24" stroke-width="2"/>
+  <text x="912" y="454" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#FCD34D">沪深 300 实盘演示</text>
+  <text x="912" y="492" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="22" font-weight="700" fill="#F8FAFC">GIF + Pandoc 技术手册</text>
+  <text x="912" y="520" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#93A7BF">000300.SH · 可挂载个人域名</text>
+</svg>

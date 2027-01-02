@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lb1121.github.io/lwc-ta-primitives/sitemap.xml

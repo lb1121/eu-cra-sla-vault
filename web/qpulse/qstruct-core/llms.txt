@@ -1,0 +1,49 @@
+# QPulse / qstruct-core
+
+> Zero-dependency, strictly Point-in-Time (PIT) Python kernel for quantized divergence structure state machines, closed-form critical prices, 9-bar exhaustion setups, dual-EMA trend zones, and fixed-bound fractal centers.
+
+- Repository: `https://github.com/lb1121/qstruct-core`
+- Docs: `https://lb1121.github.io/qstruct-core/`
+- License: `AGPL-3.0-or-later OR Commercial` (`LICENSE`, `COMMERCIAL_LICENSE.md`)
+- Install (core, stdlib-only): `pip install qstruct-core`
+- Install (DataFrame optional): `pip install "qstruct-core[dataframe]"`
+- Install (MCP optional): `pip install "qstruct-core[mcp]"`
+
+## Core Imports
+
+```python
+from qstruct_core import (
+    BarRecord,
+    StructureConfig,
+    analyze_quant_structure,
+    solve_critical_prices,
+    calc_exhaustion_setup,
+    calc_dual_ema_channel,
+    analyze_fractal_centers,
+    audit_prefix_invariance,
+)
+```
+
+## Zero-Clone MCP Server (5 deterministic BYOD tools)
+
+```bash
+uvx --from "qstruct-core[mcp]" qstruct-mcp
+# or stdlib self-check:
+python -m qstruct_core.cli mcp-check
+```
+
+Tools: `qstruct_describe_api`, `qstruct_generate_adapter`, `qstruct_analyze_bars`, `qstruct_solve_critical_prices`, `qstruct_audit_pit`.
+
+## One-Click AI Host Setup
+
+```bash
+qstruct init-ai --client claude|agy|cursor|codex|zcode --print-only
+```
+
+## Skills & Disclaimers
+
+- `skills/qstruct-integrate/SKILL.md` — detect bar backend, generate `BarLike` adapter, add PIT tests.
+- `skills/qstruct-pit-audit/SKILL.md` — scan strategy code for look-ahead bugs and run prefix invariance.
+- Full reference: `llms-full.txt`
+- Tool-only disclaimer: Deterministic calculation tool only; not investment advice or a position-sizing instruction.
+- Non-affiliation: Independent open-source library (`lb1121`); not affiliated with any commercial trading terminal or author.

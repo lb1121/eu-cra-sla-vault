@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@qpulse/lwc-ta-primitives — 十万 K 线 Lightweight Charts v5 画布原语</title>
+  <meta name="description" content="QPulse 体系 Apache-2.0 前端画布原语库：5 大树摇子路径共 22.15 KB gz，100,000 根 K 线渲染中位 1.010 ms/帧，含双 EMA 通道、九转、背离标注、缠论中枢、交互画线、Vue 3 适配层与 3 个 MCP 工具。" />
+  <meta name="robots" content="index, follow" />
+  <meta name="qpulse-domain" content="lb1121.github.io" />
+  <meta name="qpulse-base-route" content="/qpulse" />
+  <link rel="canonical" href="https://lb1121.github.io/lwc-ta-primitives/" />
+  <link rel="icon" type="image/svg+xml" href="/qpulse/lwc-ta-primitives/assets/logo-mark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="@qpulse/lwc-ta-primitives — 100k K线 Lightweight Charts v5 原语" />
+  <meta property="og:description" content="22.15 KB gz 整包，100,000 根 K 线 1.010 ms/帧，Apache-2.0 宽松许可，含 Vue 3 适配层与 3 个 MCP 工具。" />
+  <meta property="og:url" content="https://lb1121.github.io/lwc-ta-primitives/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/lb1121/lwc-ta-primitives/main/assets/social-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="@qpulse/lwc-ta-primitives — 100k+ Bar LWC v5 Overlays" />
+  <meta name="twitter:description" content="框架无关 Lightweight Charts v5 技术分析与交互画线原语（Apache-2.0）。" />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/lb1121/lwc-ta-primitives/main/assets/social-preview.png" />
+  <style>
+    :root {
+      --qp-bg: #070C14; --qp-surface: #0E1624; --qp-surface-2: #121E31; --qp-line: #1E2D42;
+      --qp-ink: #EEF3FA; --qp-muted: #93A7BF; --qp-accent: #38BDF8; --qp-ok: #34D399; --qp-warn: #FBBF24;
+      --qp-radius: 12px; --qp-max-w: 1080px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; background: radial-gradient(circle at 86% 0%, rgba(16,185,129,0.14), transparent 38%), var(--qp-bg); color: var(--qp-ink); line-height: 1.7; }
+    a { color: var(--qp-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--qp-accent); outline-offset: 2px; }
+    .nav { position: sticky; top: 0; z-index: 40; background: rgba(7,12,20,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--qp-line); }
+    .nav-inner { max-width: var(--qp-max-w); margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--qp-ink); }
+    .links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
+    .links a { color: var(--qp-muted); }
+    .links a.active, .links a:hover { color: var(--qp-accent); text-decoration: none; }
+    main { max-width: var(--qp-max-w); margin: 0 auto; padding: 44px 20px 68px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(52,211,153,0.45); background: rgba(16,185,129,0.12); color: #6EE7B7; font: 600 12px/1.4 ui-monospace, Menlo, monospace; }
+    h1 { font-size: clamp(1.9rem, 4.2vw, 2.9rem); margin: 14px 0 12px; line-height: 1.2; }
+    .lead { font-size: 1.08rem; color: #C7D4E5; max-width: 72ch; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 32px; }
+    .btn { padding: 10px 18px; border-radius: 9px; font-weight: 600; font-size: 14px; border: 1px solid var(--qp-line); background: var(--qp-surface); color: var(--qp-ink); }
+    .btn.primary { background: #34D399; border-color: #34D399; color: #03150F; }
+    .btn:hover { text-decoration: none; border-color: var(--qp-ok); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 20px 0 32px; }
+    .kpi { background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius); padding: 16px; }
+    .kpi strong { display: block; font: 700 1.45rem/1.2 ui-monospace, Menlo, monospace; color: var(--qp-ok); }
+    .kpi span { font-size: 13px; color: var(--qp-muted); }
+    h2 { font-size: 1.45rem; margin: 42px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--qp-line); }
+    figure { margin: 0; background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius); overflow: hidden; }
+    figure img, .arch-img { display: block; width: 100%; height: auto; }
+    figcaption { padding: 10px 14px; font-size: 13px; color: var(--qp-muted); border-top: 1px solid var(--qp-line); }
+    .arch-img { border: 1px solid var(--qp-line); border-radius: var(--qp-radius); }
+    table { width: 100%; border-collapse: collapse; background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius); overflow: hidden; font-size: 13.5px; display: block; overflow-x: auto; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--qp-line); text-align: left; vertical-align: top; }
+    th { background: var(--qp-surface-2); color: #E2E8F0; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: var(--qp-surface-2); padding: 2px 6px; border-radius: 5px; color: #7DD3FC; }
+    pre { background: #0A111D; border: 1px solid var(--qp-line); border-radius: var(--qp-radius); padding: 16px; overflow-x: auto; font: 13px/1.55 ui-monospace, Menlo, monospace; color: #E2E8F0; }
+    details { background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius); padding: 14px 18px; margin-bottom: 10px; }
+    summary { cursor: pointer; font-weight: 600; color: #F1F5F9; }
+    details p { color: #C5D3E4; margin: 10px 0 0; }
+    footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--qp-line); font-size: 13px; color: var(--qp-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    @media (max-width: 560px) { code { word-break: break-word; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+  <script>
+    window.__QPULSE_SITE__ = {
+      hubUrl: 'https://github.com/lb1121/qpulse',
+      repoUrl: 'https://github.com/lb1121/lwc-ta-primitives',
+      qstructUrl: 'https://github.com/lb1121/qstruct-core',
+      feedbackUrl: 'https://github.com/lb1121/lwc-ta-primitives/issues',
+      baseRoute: '/qpulse'
+    };
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "@qpulse/lwc-ta-primitives",
+    "version": "0.1.0",
+    "description": "框架无关 Lightweight Charts v5 画布原语库（Apache-2.0），内置二分时间轴吸附、100k K 线视口裁剪、可选 Vue 3 适配层与 3 个 MCP 工具。",
+    "programmingLanguage": "TypeScript",
+    "runtimePlatform": "Browser / Node 20+",
+    "codeRepository": "https://github.com/lb1121/lwc-ta-primitives",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": "https://lb1121.github.io/lwc-ta-primitives/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "@qpulse/lwc-ta-primitives 是否依赖 Vue、React 或 ECharts？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "不依赖。核心 5 大子路径零框架、零 HTTP、零浏览器存储依赖；Vue 3 组合式 API 独立封装在 @qpulse/lwc-ta-vue 包中。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "能否用于闭源商业项目或 SaaS 平台？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "可以。本仓库全部子包均采用宽松的 Apache-2.0 协议，允许闭源嵌入与商业分发；问题反馈请直接提交 GitHub Issues，不公开电子邮箱。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "100,000 根 K 线下的实测渲染性能如何？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "在包含视口逻辑区间裁剪的 Vitest 100k 基准测试中，多原语联合渲染中位耗时为 1.010 ms/帧，10,000 次二分时间轴查找耗时 1.263 ms。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <nav class="nav" aria-label="QPulse 生态导航">
+    <div class="nav-inner">
+      <a class="brand" href="https://github.com/lb1121/qpulse">
+        <img src="/qpulse/lwc-ta-primitives/assets/logo-mark.svg" alt="QPulse Logo" width="24" height="24" />
+        <span>@qpulse/lwc-ta-primitives</span>
+      </a>
+      <div class="links">
+        <a href="https://github.com/lb1121/qpulse">QPulse 总入口</a>
+        <a href="https://github.com/lb1121/qstruct-core">qstruct-core</a>
+        <a class="active" href="/qpulse/lwc-ta-primitives/">原语介绍</a>
+        <a href="/qpulse/lwc-ta-primitives/manual.html">完整技术手册</a>
+        <a href="https://github.com/lb1121/lwc-ta-primitives/issues">提交 Issue</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <span class="badge">v0.1.0 · LIGHTWEIGHT CHARTS v5 · APACHE-2.0 · 3 MCP 工具</span>
+    <h1>@qpulse/lwc-ta-primitives</h1>
+    <p class="lead">框架无关、可按子路径 Tree-Shaking 的 <strong>Lightweight Charts v5</strong> 技术分析与交互式画线原语库，面向 <strong>100,000+ 根 K 线</strong> 实现 <code>1.010 ms/帧</code> 流畅渲染。</p>
+    <div class="cta">
+      <a class="btn primary" href="/qpulse/lwc-ta-primitives/manual.html">阅读完整技术手册</a>
+      <a class="btn" href="https://github.com/lb1121/lwc-ta-primitives">GitHub 仓库</a>
+      <a class="btn" href="/qpulse/lwc-ta-primitives/llms.txt">llms.txt</a>
+      <a class="btn" href="https://github.com/lb1121/lwc-ta-primitives/issues">提交 Issue</a>
+    </div>
+
+    <section class="grid">
+      <div class="kpi"><strong>1.010 ms</strong><span>100k K 线帧中位耗时</span></div>
+      <div class="kpi"><strong>22.15 KB</strong><span>Core 全 5 子路径 gzip 总计</span></div>
+      <div class="kpi"><strong>1.263 ms</strong><span>10,000 次二分查找</span></div>
+      <div class="kpi"><strong>Apache-2.0</strong><span>宽松商业可用许可</span></div>
+    </section>
+
+    <h2>沪深 300 指数（000300.SH）实盘绘图演示</h2>
+    <figure>
+      <img src="/qpulse/lwc-ta-primitives/assets/csi300-lwc-showcase.gif" alt="沪深 300 指数实盘渲染演示 — @qpulse/lwc-ta-primitives" width="1200" height="675" />
+      <figcaption>真实沪深 300 指数 240 根日线：双 EMA 通道与九转、MACD 背离结构、缠论中枢与买卖点、交互式斐波那契/趋势线/矩形画线与全图层视口裁剪。</figcaption>
+    </figure>
+
+    <h2>全部子包与子路径功能矩阵</h2>
+    <table>
+      <thead><tr><th>包 / 子路径</th><th>实测 Gzip</th><th>核心导出</th><th>主要功能</th></tr></thead>
+      <tbody>
+        <tr><td><code>/core</code></td><td><code>1.70 KB</code></td><td><code>createCoordinateHelper</code> · <code>cullByLogicalRange</code> · <code>resolveStructureTheme</code></td><td>二分吸附、视口逻辑区间裁剪、主题令牌</td></tr>
+        <tr><td><code>/channel</code></td><td><code>2.94 KB</code></td><td><code>DualEmaChannelPrimitive</code> · <code>ExhaustionCountPrimitive</code></td><td>双 EMA 通道带与九转 Setup-9 标记</td></tr>
+        <tr><td><code>/structure</code></td><td><code>8.22 KB</code></td><td><code>QuantStructurePrimitive</code> · <code>layoutStructureLabels</code> · <code>buildStructureTooltipRows</code></td><td>背离/钝化/消失药丸、多车道排版、悬浮详情</td></tr>
+        <tr><td><code>/chanlun</code></td><td><code>4.30 KB</code></td><td><code>FractalCenterPrimitive</code> · <code>BiPaneView</code> · <code>ZhongshuPaneView</code></td><td>分型/笔/线段/<code>[ZD, ZG]</code> 中枢右延与买卖点</td></tr>
+        <tr><td><code>/drawings</code></td><td><code>4.99 KB</code></td><td><code>InteractiveDrawingPrimitive</code> · <code>drawingGeometry</code> · <code>DrawingStorageAdapter</code></td><td>趋势线/射线/矩形/斐波那契/测幅标尺</td></tr>
+        <tr><td><code>@qpulse/lwc-ta-vue</code></td><td><code>2.54 KB</code></td><td><code>useKlineChart</code> · <code>useDrawingController</code> · <code>StructureTooltip.vue</code></td><td>Vue 3 组合式 API 与存储适配器</td></tr>
+        <tr><td><code>@qpulse/lwc-ta-mcp</code></td><td>零依赖</td><td>3 个 stdio MCP 工具</td><td>集成代码生成与分钟线时间戳/中枢校验</td></tr>
+        <tr><td><code>@qpulse/lwc-ta-cli</code></td><td>零依赖</td><td><code>init-ai</code> · <code>--check</code></td><td>5 大 AI 宿主一键写入配置与 Skill</td></tr>
+      </tbody>
+    </table>
+
+    <h2>架构与安装</h2>
+    <img class="arch-img" src="/qpulse/lwc-ta-primitives/assets/architecture.svg" alt="@qpulse/lwc-ta-primitives 渲染管线架构" width="1080" height="320" style="margin-bottom:18px" />
+    <pre><code>npm install @qpulse/lwc-ta-primitives lightweight-charts
+npm install @qpulse/lwc-ta-vue   # 可选 Vue 3 适配层
+npx -y @qpulse/lwc-ta-mcp</code></pre>
+
+    <h2>常见问题（FAQ）</h2>
+    <details>
+      <summary>@qpulse/lwc-ta-primitives 是否依赖 Vue、React 或 ECharts？</summary>
+      <p>不依赖。核心 5 大子路径零框架、零 HTTP、零浏览器存储依赖；Vue 3 组合式 API 独立封装在 @qpulse/lwc-ta-vue 包中。</p>
+    </details>
+    <details>
+      <summary>能否用于闭源商业项目或 SaaS 平台？</summary>
+      <p>可以。本仓库全部子包均采用宽松的 Apache-2.0 协议，允许闭源嵌入与商业分发；问题反馈请直接提交 GitHub Issues，不公开电子邮箱。</p>
+    </details>
+    <details>
+      <summary>100,000 根 K 线下的实测渲染性能如何？</summary>
+      <p>在包含视口逻辑区间裁剪的 Vitest 100k 基准测试中，多原语联合渲染中位耗时为 1.010 ms/帧，10,000 次二分时间轴查找耗时 1.263 ms。</p>
+    </details>
+
+    <footer>
+      <span>@qpulse/lwc-ta-primitives · 隶属 <a href="https://github.com/lb1121/qpulse">QPulse</a> · 反馈：<a href="https://github.com/lb1121/lwc-ta-primitives/issues">GitHub Issues</a></span>
+      <span>Apache-2.0 · 仅提供可视化工具，不构成投资建议</span>
+    </footer>
+  </main>
+</body>
+</html>

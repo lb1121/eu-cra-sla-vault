@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>qstruct-core — 零依赖严格 Point-in-Time Python 量化结构计算内核</title>
+  <meta name="description" content="QPulse 体系 Python 3.10+ 计算内核：零三方运行时依赖，涵盖 pandas 对齐 MACD、Decimal 精确截断、O(1) 闭式临界价求解、7 态背离状态机、前缀不变性审计与 5 个 BYOD MCP 工具。" />
+  <meta name="robots" content="index, follow" />
+  <meta name="qpulse-domain" content="lb1121.github.io" />
+  <meta name="qpulse-base-route" content="/qpulse" />
+  <link rel="canonical" href="https://lb1121.github.io/qstruct-core/" />
+  <link rel="icon" type="image/svg+xml" href="/qpulse/qstruct-core/assets/logo-mark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:title" content="qstruct-core — 零依赖严格 PIT Python 量化结构内核" />
+  <meta property="og:description" content="2,000 根 67.1 ms，零三方依赖，Decimal 精确截断，5 个 BYOD MCP 工具，AGPL-3.0 与商业双许可。" />
+  <meta property="og:url" content="https://lb1121.github.io/qstruct-core/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/lb1121/qstruct-core/main/assets/social-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="qstruct-core — Zero-Dependency PIT Python Engine" />
+  <meta name="twitter:description" content="严格因果量化结构状态机、闭式临界价与前缀不变性审计。" />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/lb1121/qstruct-core/main/assets/social-preview.png" />
+  <style>
+    :root {
+      --qp-bg: #070C14; --qp-surface: #0E1624; --qp-surface-2: #121E31; --qp-line: #1E2D42;
+      --qp-ink: #EEF3FA; --qp-muted: #93A7BF; --qp-accent: #38BDF8; --qp-ok: #34D399; --qp-warn: #FBBF24;
+      --qp-radius: 12px; --qp-max-w: 1080px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif; background: radial-gradient(circle at 86% 0%, rgba(14,165,233,0.16), transparent 38%), var(--qp-bg); color: var(--qp-ink); line-height: 1.7; }
+    a { color: var(--qp-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--qp-accent); outline-offset: 2px; }
+    .nav { position: sticky; top: 0; z-index: 40; background: rgba(7,12,20,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--qp-line); }
+    .nav-inner { max-width: var(--qp-max-w); margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--qp-ink); }
+    .links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
+    .links a { color: var(--qp-muted); }
+    .links a.active, .links a:hover { color: var(--qp-accent); text-decoration: none; }
+    main { max-width: var(--qp-max-w); margin: 0 auto; padding: 44px 20px 68px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(56,189,248,0.4); background: rgba(14,165,233,0.12); color: #7DD3FC; font: 600 12px/1.4 ui-monospace, Menlo, monospace; }
+    h1 { font-size: clamp(2rem, 4.4vw, 3rem); margin: 14px 0 12px; line-height: 1.2; }
+    .lead { font-size: 1.08rem; color: #C7D4E5; max-width: 72ch; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 22px 0 32px; }
+    .btn { padding: 10px 18px; border-radius: 9px; font-weight: 600; font-size: 14px; border: 1px solid var(--qp-line); background: var(--qp-surface); color: var(--qp-ink); }
+    .btn.primary { background: #38BDF8; border-color: #38BDF8; color: #04111D; }
+    .btn:hover { text-decoration: none; border-color: var(--qp-accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 20px 0 32px; }
+    .kpi { background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius); padding: 16px; }
+    .kpi strong { display: block; font: 700 1.45rem/1.2 ui-monospace, Menlo, monospace; color: var(--qp-ok); }
+    .kpi span { font-size: 13px; color: var(--qp-muted); }
+    h2 { font-size: 1.45rem; margin: 42px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--qp-line); }
+    figure { margin: 0; background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius); overflow: hidden; }
+    figure img, .arch-img { display: block; width: 100%; height: auto; }
+    figcaption { padding: 10px 14px; font-size: 13px; color: var(--qp-muted); border-top: 1px solid var(--qp-line); }
+    .arch-img { border: 1px solid var(--qp-line); border-radius: var(--qp-radius); }
+    table { width: 100%; border-collapse: collapse; background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius); overflow: hidden; font-size: 13.5px; display: block; overflow-x: auto; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--qp-line); text-align: left; vertical-align: top; }
+    th { background: var(--qp-surface-2); color: #E2E8F0; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: var(--qp-surface-2); padding: 2px 6px; border-radius: 5px; color: #7DD3FC; }
+    pre { background: #0A111D; border: 1px solid var(--qp-line); border-radius: var(--qp-radius); padding: 16px; overflow-x: auto; font: 13px/1.55 ui-monospace, Menlo, monospace; color: #E2E8F0; }
+    details { background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius); padding: 14px 18px; margin-bottom: 10px; }
+    summary { cursor: pointer; font-weight: 600; color: #F1F5F9; }
+    details p { color: #C5D3E4; margin: 10px 0 0; }
+    footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--qp-line); font-size: 13px; color: var(--qp-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    @media (max-width: 560px) { code { word-break: break-word; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+  <script>
+    window.__QPULSE_SITE__ = {
+      hubUrl: 'https://github.com/lb1121/qpulse',
+      repoUrl: 'https://github.com/lb1121/qstruct-core',
+      lwcUrl: 'https://github.com/lb1121/lwc-ta-primitives',
+      feedbackUrl: 'https://github.com/lb1121/qstruct-core/issues',
+      baseRoute: '/qpulse'
+    };
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "qstruct-core",
+    "version": "0.1.0",
+    "description": "零依赖、严格 Point-in-Time (PIT) Python 3.10+ 量化背离结构状态机、闭式临界价反解与分型中枢几何库。",
+    "programmingLanguage": "Python",
+    "runtimePlatform": "Python 3.10+",
+    "codeRepository": "https://github.com/lb1121/qstruct-core",
+    "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+    "url": "https://lb1121.github.io/qstruct-core/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "qstruct-core 是否完全杜绝未来函数？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "所有因果模块（compute_macd_records、calc_exhaustion_setup、calc_dual_ema_channel、calc_sma_sigma_channel、run_structure_fsm 与 solve_critical_prices）均通过 audit_prefix_invariance 动态前缀审计；回溯展示函数 analyze_fractal_centers 显式标注 pit_safe=False。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "qstruct-core 采用什么开源协议，如何咨询商业授权？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "采用 AGPL-3.0-or-later 与 LicenseRef-Commercial 双许可。个人研究与兼容开源项目免费；闭源或托管 SaaS 商业授权请直接前往 GitHub 提交带 [Commercial License] 标题的 Issue，不公开电子邮箱。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "是否内置行情数据源或输出投资建议？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "否。本库严格遵循自带数据（BYOD）原则，零网络请求与零遥测上报，仅输出客观数学状态码，不构成任何投资建议。"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <nav class="nav" aria-label="QPulse 生态导航">
+    <div class="nav-inner">
+      <a class="brand" href="https://github.com/lb1121/qpulse">
+        <img src="/qpulse/qstruct-core/assets/logo-mark.svg" alt="QPulse Logo" width="24" height="24" />
+        <span>qstruct-core</span>
+      </a>
+      <div class="links">
+        <a href="https://github.com/lb1121/qpulse">QPulse 总入口</a>
+        <a class="active" href="/qpulse/qstruct-core/">内核介绍</a>
+        <a href="https://github.com/lb1121/lwc-ta-primitives">lwc-ta-primitives</a>
+        <a href="/qpulse/qstruct-core/manual.html">完整技术手册</a>
+        <a href="https://github.com/lb1121/qstruct-core/issues">提交 Issue</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <span class="badge">v0.1.0 · PYTHON 3.10+ · AGPL-3.0 OR COMMERCIAL · 5 MCP 工具</span>
+    <h1>qstruct-core</h1>
+    <p class="lead">零三方运行时依赖、严格 <strong>Point-in-Time (PIT)</strong> 的量化背离结构状态机、O(1) 闭式临界价反解、九转衰竭计数与固定边界分型中枢计算内核。</p>
+    <div class="cta">
+      <a class="btn primary" href="/qpulse/qstruct-core/manual.html">阅读完整技术手册</a>
+      <a class="btn" href="https://github.com/lb1121/qstruct-core">GitHub 仓库</a>
+      <a class="btn" href="/qpulse/qstruct-core/llms.txt">llms.txt</a>
+      <a class="btn" href="https://github.com/lb1121/qstruct-core/issues">商业咨询 / Issue</a>
+    </div>
+
+    <section class="grid">
+      <div class="kpi"><strong>0 依赖</strong><span>纯 Python 标准库运行时</span></div>
+      <div class="kpi"><strong>67.1 ms</strong><span>2,000 根结构 + 中枢总耗时</span></div>
+      <div class="kpi"><strong>Decimal</strong><span>0.23 / 0.01 == 23 精确截断</span></div>
+      <div class="kpi"><strong>5 工具</strong><span>零克隆 BYOD MCP 服务</span></div>
+    </section>
+
+    <h2>沪深 300 指数（000300.SH）实盘计算演示</h2>
+    <figure>
+      <img src="/qpulse/qstruct-core/assets/csi300-qstruct-pit.gif" alt="沪深 300 指数实盘计算演示 — qstruct-core" width="1200" height="675" />
+      <figcaption>真实沪深 300 指数 240 根日线：因果 MACD 与 Decimal 截断、盘中未收盘预览隔离、O(1) 闭式临界价及多截点前缀不变性审计（PASS）。</figcaption>
+    </figure>
+
+    <h2>全部 11 个模块功能矩阵</h2>
+    <table>
+      <thead><tr><th>模块</th><th>主要导出</th><th>核心功能</th><th>PIT 属性</th></tr></thead>
+      <tbody>
+        <tr><td><code>types.py</code></td><td><code>BarRecord</code> · <code>StructureConfig</code></td><td>序列归一化与客观区态枚举</td><td>因果安全</td></tr>
+        <tr><td><code>math_core.py</code></td><td><code>compute_macd_records</code> · <code>quantize</code> · <code>solve_critical_prices</code></td><td>兼容 NaN 跳过 MACD、Decimal 截断、闭式临界价反解</td><td>因果安全</td></tr>
+        <tr><td><code>exhaustion.py</code></td><td><code>calc_exhaustion_setup</code></td><td>因果九转 Setup-9 衰竭计数</td><td>因果安全</td></tr>
+        <tr><td><code>channel.py</code></td><td><code>calc_dual_ema_channel</code> · <code>calc_sma_sigma_channel</code></td><td>25/90 双 EMA 通道与 SMA±kσ 区间分类</td><td>因果安全</td></tr>
+        <tr><td><code>structure_fsm.py</code></td><td><code>run_structure_fsm</code> · <code>analyze_quant_structure</code></td><td>7 态背离状态机与 <code>preview</code> 隔离</td><td>因果安全</td></tr>
+        <tr><td><code>fractal_geometry.py</code></td><td><code>remove_include</code> · <code>find_fractals</code> · <code>build_bis</code> · <code>build_segments</code></td><td>包含处理、分型、笔与线段</td><td><code>pit_safe=False</code></td></tr>
+        <tr><td><code>center_pivots.py</code></td><td><code>build_zhongshu</code> · <code>find_bsps</code> · <code>analyze_fractal_centers</code></td><td>固定边界 <code>[ZD, ZG]</code> 中枢与 1/2/3 买卖点</td><td><code>pit_safe=False</code></td></tr>
+        <tr><td><code>pit_audit.py</code></td><td><code>audit_prefix_invariance</code> · <code>scan_code_for_lookahead</code></td><td>动态前缀不变性与 AST 静态未来函数审计</td><td>审计工具</td></tr>
+        <tr><td><code>plugins.py</code></td><td><code>PluginRegistry</code> · <code>CapabilityGate</code></td><td><code>entry_points</code> 发现与 fail-closed 能力锁</td><td>扩展底座</td></tr>
+        <tr><td><code>mcp_server.py</code></td><td><code>qstruct-mcp</code>（5 工具）</td><td>零克隆 stdio MCP（严格 JSON）</td><td>因果安全</td></tr>
+        <tr><td><code>cli.py</code></td><td><code>init-ai</code> · <code>mcp-check</code> · <code>bench</code></td><td>AI 宿主一键配置与本机基准复现</td><td>工具链</td></tr>
+      </tbody>
+    </table>
+
+    <h2>三层架构与安装</h2>
+    <img class="arch-img" src="/qpulse/qstruct-core/assets/architecture.svg" alt="qstruct-core 三层确定性架构" width="1080" height="320" style="margin-bottom:18px" />
+    <pre><code>pip install qstruct-core
+pip install "qstruct-core[dataframe]"   # 可选 numpy / pandas
+uvx --from "qstruct-core[mcp]" qstruct-mcp</code></pre>
+
+    <h2>常见问题（FAQ）</h2>
+    <details>
+      <summary>qstruct-core 是否完全杜绝未来函数？</summary>
+      <p>所有因果模块（compute_macd_records、calc_exhaustion_setup、calc_dual_ema_channel、calc_sma_sigma_channel、run_structure_fsm 与 solve_critical_prices）均通过 audit_prefix_invariance 动态前缀审计；回溯展示函数 analyze_fractal_centers 显式标注 pit_safe=False。</p>
+    </details>
+    <details>
+      <summary>qstruct-core 采用什么开源协议，如何咨询商业授权？</summary>
+      <p>采用 AGPL-3.0-or-later 与 LicenseRef-Commercial 双许可。个人研究与兼容开源项目免费；闭源或托管 SaaS 商业授权请直接前往 GitHub 提交带 [Commercial License] 标题的 Issue，不公开电子邮箱。</p>
+    </details>
+    <details>
+      <summary>是否内置行情数据源或输出投资建议？</summary>
+      <p>否。本库严格遵循自带数据（BYOD）原则，零网络请求与零遥测上报，仅输出客观数学状态码，不构成任何投资建议。</p>
+    </details>
+
+    <footer>
+      <span>qstruct-core · 隶属 <a href="https://github.com/lb1121/qpulse">QPulse</a> · 反馈：<a href="https://github.com/lb1121/qstruct-core/issues">GitHub Issues</a></span>
+      <span>非官方关联项目 · 仅提供数学计算工具，不构成投资建议</span>
+    </footer>
+  </main>
+</body>
+</html>

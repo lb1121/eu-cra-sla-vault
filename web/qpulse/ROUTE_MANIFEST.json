@@ -1,0 +1,28 @@
+{
+  "brand": "QPulse",
+  "maintainer": "lb1121",
+  "base_route": "/qpulse",
+  "site_domain": "shieldlab.top",
+  "routes": [
+    {
+      "slug": "qpulse",
+      "index": "/qpulse/",
+      "manual": "/qpulse/manual.html",
+      "repo": "https://github.com/lb1121/qpulse"
+    },
+    {
+      "slug": "qstruct-core",
+      "index": "/qpulse/qstruct-core/",
+      "manual": "/qpulse/qstruct-core/manual.html",
+      "repo": "https://github.com/lb1121/qstruct-core"
+    },
+    {
+      "slug": "lwc-ta-primitives",
+      "index": "/qpulse/lwc-ta-primitives/",
+      "manual": "/qpulse/lwc-ta-primitives/manual.html",
+      "repo": "https://github.com/lb1121/lwc-ta-primitives"
+    }
+  ],
+  "nginx_snippet": "location /qpulse/ {\n    alias /var/www/personal-homepage-site/qpulse/;\n    index index.html;\n    try_files $uri $uri/ =404;\n}",
+  "caddy_snippet": "handle_path /qpulse/* {\n    root * /var/www/personal-homepage-site/qpulse\n    file_server\n}"
+}

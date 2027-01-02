@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="QPulse qstruct-core hero banner">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#182640" stroke-width="0.9"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" rx="14" fill="#0B1220"/>
+  <rect width="1200" height="320" rx="14" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="13" fill="none" stroke="#22324F" stroke-width="1.5"/>
+
+  <!-- Right-side quantized structure & fixed-bound center schematic -->
+  <g transform="translate(736,36)">
+    <rect x="0" y="0" width="416" height="248" rx="10" fill="#101A2E" stroke="#22324F" stroke-width="1.2"/>
+    <path d="M24 188 L78 152 L126 170 L182 106 L236 132 L294 64 L344 92 L392 48 L392 224 L24 224 Z" fill="#38BDF8" fill-opacity="0.06"/>
+    <rect x="122" y="102" width="124" height="72" rx="3" fill="#38BDF8" fill-opacity="0.08" stroke="#38BDF8" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <line x1="246" y1="102" x2="392" y2="102" stroke="#F87171" stroke-width="1.3" stroke-dasharray="4 4"/>
+    <line x1="246" y1="174" x2="392" y2="174" stroke="#34D399" stroke-width="1.3" stroke-dasharray="4 4"/>
+    <polyline points="24,188 78,152 126,170 182,106 236,132 294,64 344,92 392,48" fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="182" cy="106" r="5" fill="#0B1220" stroke="#34D399" stroke-width="2.5"/>
+    <circle cx="294" cy="64" r="5" fill="#0B1220" stroke="#38BDF8" stroke-width="2.5"/>
+    <text x="330" y="95" fill="#FCA5A5" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">ZG FIXED</text>
+    <text x="330" y="190" fill="#6EE7B7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">ZD FIXED</text>
+    <text x="20" y="26" fill="#9AA8C2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">CAUSAL FSM + DECIMAL STEPS · PIT VERIFIED</text>
+  </g>
+
+  <g transform="translate(54,48)">
+    <g transform="scale(0.56)">
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#101A2E" stroke="#2D436B" stroke-width="2"/>
+      <circle cx="31" cy="31" r="15" fill="none" stroke="#F4F7FB" stroke-width="4.5"/>
+      <path d="M18 35H25L29.5 23L34.5 39L39 30H46" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M39 39L48 48" stroke="#34D399" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <text x="48" y="24" fill="#9AA8C2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600">QPULSE · GITHUB.COM/LB1121/QSTRUCT-CORE</text>
+
+    <text x="0" y="96" fill="#F4F7FB" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="54" font-weight="800" letter-spacing="-1.6">qstruct-core</text>
+    <text x="0" y="138" fill="#CBD5E1" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19">Zero-dependency Point-in-Time Python kernel for quantized divergence FSMs,</text>
+    <text x="0" y="166" fill="#9AA8C2" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19">closed-form O(1) critical prices, exhaustion setups &amp; fractal center geometry.</text>
+
+    <g transform="translate(0,198)" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600">
+      <rect x="0" y="0" width="152" height="32" rx="6" fill="#101A2E" stroke="#22324F"/>
+      <text x="14" y="21" fill="#34D399">67.1 ms / 2k bars</text>
+      <rect x="164" y="0" width="144" height="32" rx="6" fill="#101A2E" stroke="#22324F"/>
+      <text x="178" y="21" fill="#38BDF8">0 runtime deps</text>
+      <rect x="320" y="0" width="146" height="32" rx="6" fill="#101A2E" stroke="#22324F"/>
+      <text x="334" y="21" fill="#FBBF24">5 BYOD MCP tools</text>
+      <rect x="478" y="0" width="168" height="32" rx="6" fill="#101A2E" stroke="#22324F"/>
+      <text x="492" y="21" fill="#E2E8F0">AGPL-3.0 | Comm.</text>
+    </g>
+  </g>
+</svg>

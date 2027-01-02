@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 340" width="1120" height="340" fill="none">
+  <rect width="1120" height="340" rx="14" fill="#0A101B" stroke="#1E2D42" stroke-width="2"/>
+  <text x="36" y="42" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="18" font-weight="700" fill="#F8FAFC">QPulse 端到端开源架构（数据自带 BYOD · 算绘分离 · AI 一键接入）</text>
+
+  <rect x="36" y="76" width="200" height="190" rx="10" fill="#10192A" stroke="#334155" stroke-width="1.5"/>
+  <text x="56" y="110" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#94A3B8">01 · INPUT (BYOD)</text>
+  <text x="56" y="142" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="17" font-weight="700" fill="#F1F5F9">OHLCV 序列</text>
+  <text x="56" y="172" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• 沪深300 (000300.SH)</text>
+  <text x="56" y="196" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• 任意 A股/ETF/期货</text>
+  <text x="56" y="220" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• 零内置行情源/零遥测</text>
+  <text x="56" y="246" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#64748B">confirmed_last_bar 契约</text>
+
+  <path d="M238 171 H284" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5 3"/>
+  <polygon points="282,165 294,171 282,177" fill="#38BDF8"/>
+
+  <rect x="296" y="76" width="256" height="190" rx="10" fill="#0D1D2C" stroke="#38BDF8" stroke-width="2"/>
+  <text x="316" y="110" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#7DD3FC">02 · qstruct-core (Python)</text>
+  <text x="316" y="142" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">AGPL-3.0 / 商业双许可</text>
+  <text x="316" y="170" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• math_core + Decimal 截断</text>
+  <text x="316" y="192" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• structure_fsm + 闭式临界价</text>
+  <text x="316" y="214" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• exhaustion + channel + pivots</text>
+  <text x="316" y="236" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#34D399">• pit_audit (0 漂移前缀审计)</text>
+  <text x="316" y="256" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#7DD3FC">0 依赖 · 67.1 ms / 2k bars</text>
+
+  <path d="M554 171 H600" stroke="#34D399" stroke-width="2.5"/>
+  <polygon points="598,165 610,171 598,177" fill="#34D399"/>
+
+  <rect x="612" y="76" width="256" height="190" rx="10" fill="#0E201D" stroke="#34D399" stroke-width="2"/>
+  <text x="632" y="110" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#6EE7B7">03 · lwc-ta-primitives (TS)</text>
+  <text x="632" y="142" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="17" font-weight="700" fill="#F8FAFC">Apache-2.0 宽松许可</text>
+  <text x="632" y="170" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• /core 二分吸附 &amp; 视口裁剪</text>
+  <text x="632" y="192" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• /channel 双EMA通道 + 九转</text>
+  <text x="632" y="214" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#CBD5E1">• /structure + /chanlun + /drawings</text>
+  <text x="632" y="236" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#34D399">• @qpulse/lwc-ta-vue (可选)</text>
+  <text x="632" y="256" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#6EE7B7">22.15 KB gz · 1.01 ms/帧 @ 100k</text>
+
+  <path d="M870 171 H906" stroke="#FBBF24" stroke-width="2.5"/>
+  <polygon points="904,165 916,171 904,177" fill="#FBBF24"/>
+
+  <rect x="918" y="76" width="166" height="190" rx="10" fill="#1F190E" stroke="#FBBF24" stroke-width="1.5"/>
+  <text x="936" y="110" font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#FCD34D">04 · AI KIT</text>
+  <text x="936" y="142" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="16" font-weight="700" fill="#F8FAFC">零克隆接入</text>
+  <text x="936" y="172" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E2E8F0">• 5+3 MCP 工具</text>
+  <text x="936" y="196" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E2E8F0">• init-ai CLI</text>
+  <text x="936" y="220" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E2E8F0">• 3 个 SKILL.md</text>
+  <text x="936" y="244" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#E2E8F0">• llms.txt + 手册</text>
+
+  <text x="36" y="308" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#7C90A8">总入口：github.com/lb1121/qpulse   ·   后端内核：github.com/lb1121/qstruct-core   ·   前端原语：github.com/lb1121/lwc-ta-primitives   ·   反馈：GitHub Issues</text>
+</svg>

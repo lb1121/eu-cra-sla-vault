@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QPulse 开源量化工程体系 — 严格因果 PIT 计算内核 × 十万 K 线画布原语 | shieldlab.top</title>
+  <meta name="description" content="QPulse 开源股票量化计算与绘图组件生态：零依赖严格 Point-in-Time Python 结构与闭式临界价内核 (qstruct-core) + 100,000 根 K 线 1.010 ms/帧 Lightweight Charts v5 画布原语 (@qpulse/lwc-ta-primitives)，附沪深 300 实盘演示 GIF 与 Pandoc 完整技术手册。" />
+  <meta name="robots" content="index, follow" />
+  <link rel="icon" type="image/svg+xml" href="/qpulse/assets/logo-mark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:site_name" content="QPulse · ShieldLab" />
+  <meta property="og:title" content="QPulse 开源量化工程体系 — qstruct-core × @qpulse/lwc-ta-primitives" />
+  <meta property="og:description" content="2,000 根 67.1 ms 零依赖严格 PIT 计算内核 + 100,000 根 K 线 1.010 ms/帧 LWC v5 原语 + 沪深 300 实盘 GIF + 8 个 BYOD MCP 工具。" />
+  <meta property="og:image" content="/qpulse/assets/social-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="QPulse Quantitative Engineering Suite" />
+  <meta name="twitter:description" content="Zero-dependency Point-in-Time Python structure kernel + 100k-bar Lightweight Charts v5 TA & drawing primitives." />
+  <meta name="twitter:image" content="/qpulse/assets/social-preview.png" />
+  <style>
+    :root {
+      --bg-canvas: #060910;
+      --bg-panel: #0B111C;
+      --bg-elevated: #101929;
+      --bg-code: #080D16;
+      --border-rule: #1C2B40;
+      --border-strong: #2A4160;
+      --ink-primary: #EDF2F8;
+      --ink-secondary: #C3D1E2;
+      --ink-muted: #889DB7;
+      --accent-kernel: #38BDF8;
+      --accent-pit: #10B981;
+      --accent-preview: #F59E0B;
+      --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "IBM Plex Sans", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, ui-monospace, monospace;
+      --max-w: 1220px;
+      --radius: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 0%, transparent 340px),
+        linear-gradient(to right, rgba(28, 43, 64, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(28, 43, 64, 0.24) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    a { color: var(--accent-kernel); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent-kernel); outline-offset: 2px; }
+
+    [data-lang-en] { display: none; }
+    body.lang-en [data-lang-zh] { display: none; }
+    body.lang-en [data-lang-en] { display: revert; }
+
+    /* Sticky Monograph Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(6, 9, 16, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-rule);
+    }
+    .topbar-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-primary);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-link:hover { text-decoration: none; }
+    .domain-crumb {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 2px 8px;
+      border: 1px solid var(--border-rule);
+      border-radius: 4px;
+      background: var(--bg-panel);
+    }
+    .domain-crumb:hover {
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 13.5px;
+    }
+    .nav-links a { color: var(--ink-muted); transition: color 0.15s ease; }
+    .nav-links a:hover { color: var(--ink-primary); text-decoration: none; }
+    .lang-toggle {
+      padding: 5px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--bg-panel);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-primary);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .lang-toggle:hover {
+      border-color: var(--accent-kernel);
+      background: var(--bg-elevated);
+    }
+
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 44px 24px 84px;
+    }
+
+    /* Editorial Monograph Hero */
+    .hero {
+      padding-bottom: 38px;
+      border-bottom: 1px solid var(--border-rule);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.22fr 0.78fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .monograph-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-pit);
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-pit);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.16);
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.8vw, 2.95rem);
+      font-weight: 700;
+      line-height: 1.22;
+      margin: 0 0 16px;
+      letter-spacing: -0.015em;
+      color: #F8FBFF;
+    }
+    .hero-lead {
+      font-size: 1.04rem;
+      color: var(--ink-secondary);
+      max-width: 66ch;
+      margin: 0 0 22px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 17px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-rule);
+      background: var(--bg-panel);
+      color: var(--ink-primary);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover {
+      text-decoration: none;
+      border-color: var(--accent-kernel);
+      background: var(--bg-elevated);
+    }
+    .btn-primary {
+      background: var(--accent-kernel);
+      border-color: var(--accent-kernel);
+      color: #04101C;
+    }
+    .btn-primary:hover {
+      background: #7DD3FC;
+      border-color: #7DD3FC;
+      color: #04101C;
+    }
+
+    .invariant-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-rule);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .invariant-strip span strong { color: var(--ink-primary); }
+
+    /* Telemetry Ledger Card */
+    .telemetry-ledger {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .ledger-head {
+      padding: 11px 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .ledger-status {
+      color: var(--accent-pit);
+      font-weight: 600;
+    }
+    .ledger-cells {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .ledger-cell {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-rule);
+      border-right: 1px solid var(--border-rule);
+    }
+    .ledger-cell:nth-child(2n) { border-right: none; }
+    .ledger-cell:nth-last-child(-n+2) { border-bottom: none; }
+    .ledger-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+      margin-bottom: 5px;
+    }
+    .ledger-val.emerald { color: var(--accent-pit); }
+    .ledger-val.cyan { color: var(--accent-kernel); }
+    .ledger-label {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+    .ledger-foot {
+      padding: 11px 16px;
+      border-top: 1px solid var(--border-rule);
+      background: var(--bg-code);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .ledger-foot code { color: var(--accent-preview); }
+
+    /* Section Headers */
+    .section {
+      margin-top: 56px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-rule);
+    }
+    .section-head h2 {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      margin: 0;
+      color: #F8FBFF;
+    }
+    .section-sub {
+      margin: 4px 0 0;
+      color: var(--ink-muted);
+      font-size: 14px;
+      max-width: 68ch;
+    }
+
+    /* Signature Interactive CSI 300 GIF Workbench */
+    .view-switcher {
+      display: inline-flex;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .view-btn {
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .view-btn.active {
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .gif-workbench {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .gif-workbench.mode-lwc { grid-template-columns: 1fr; }
+    .gif-workbench.mode-lwc [data-pane="pit"] { display: none; }
+    .gif-workbench.mode-pit { grid-template-columns: 1fr; }
+    .gif-workbench.mode-pit [data-pane="lwc"] { display: none; }
+
+    .gif-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .gif-chrome {
+      padding: 11px 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .gif-title {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+    .zoom-trigger {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-kernel);
+      padding: 3px 9px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .zoom-trigger:hover { background: rgba(56, 189, 248, 0.16); }
+    .gif-frame {
+      position: relative;
+      background: #04070D;
+      cursor: zoom-in;
+      border-bottom: 1px solid var(--border-rule);
+    }
+    .gif-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .gif-notes {
+      padding: 16px 18px;
+      display: grid;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .layer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .layer-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-rule);
+      color: var(--ink-muted);
+    }
+    .layer-tag.pit-ok {
+      color: var(--accent-pit);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .layer-tag.pit-warn {
+      color: var(--accent-preview);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    /* Three-Repository Cards */
+    .repo-trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .repo-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .repo-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-kernel);
+      margin-bottom: 6px;
+    }
+    .repo-panel h3 {
+      margin: 0 0 8px;
+      font-size: 1.18rem;
+      font-family: var(--font-mono);
+      color: #F8FBFF;
+    }
+    .repo-panel p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 13.8px;
+    }
+    .repo-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-rule);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Architecture Blueprint & Boundary Split */
+    .arch-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .arch-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .boundary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .boundary-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .boundary-card.causal { border-left: 3px solid var(--accent-pit); }
+    .boundary-card.display { border-left: 3px solid var(--accent-preview); }
+    .boundary-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .boundary-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Module Explorer Tabs & Tables */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 7px;
+      border: 1px solid var(--border-rule);
+      background: var(--bg-panel);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+    .tab-btn.active {
+      background: var(--bg-elevated);
+      border-color: var(--accent-kernel);
+      color: var(--ink-primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .table-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--border-rule);
+      text-align: left;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-elevated);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #7DD3FC;
+    }
+
+    /* Code & MCP Quickstart */
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .code-card {
+      background: var(--bg-code);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .code-head {
+      padding: 10px 15px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .copy-btn {
+      padding: 3px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      font-size: 11.5px;
+      color: var(--ink-primary);
+      background: var(--bg-elevated);
+    }
+    .copy-btn:hover { border-color: var(--accent-kernel); }
+    pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.58;
+      color: #E2ECF7;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    /* Pandoc Technical Manual Trio */
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .manual-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s ease;
+    }
+    .manual-card:hover {
+      border-color: var(--accent-kernel);
+      text-decoration: none;
+    }
+    .manual-vol {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-pit);
+    }
+    .manual-card h3 {
+      margin: 4px 0 8px;
+      font-size: 1.08rem;
+      color: #F8FBFF;
+    }
+    .manual-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .manual-cta {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--accent-kernel);
+      font-weight: 600;
+    }
+
+    /* Footer & Disclaimer */
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .disclaimer {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-rule);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(3, 6, 12, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox-bar {
+      width: min(1240px, 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+    .lightbox img {
+      max-width: min(1240px, 100%);
+      max-height: 82vh;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #04070D;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .gif-workbench, .repo-trio, .boundary-grid, .code-grid, .manual-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 560px) {
+      .ledger-cells { grid-template-columns: 1fr; }
+      .ledger-cell { border-right: none; border-bottom: 1px solid var(--border-rule); }
+      .ledger-cell:last-child { border-bottom: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand-link" href="/qpulse">
+          <img src="/qpulse/assets/logo-mark.svg" alt="QPulse Logo" width="26" height="26" />
+          <span>QPulse</span>
+        </a>
+        <a class="domain-crumb" href="/" title="返回 shieldlab.top 主站">shieldlab.top / qpulse</a>
+      </div>
+      <nav class="nav-links" aria-label="QPulse 导航">
+        <a href="#showcase"><span data-lang-zh>实盘 GIF 演示</span><span data-lang-en>Live CSI 300 GIFs</span></a>
+        <a href="#repositories"><span data-lang-zh>核心仓库</span><span data-lang-en>Repositories</span></a>
+        <a href="#architecture"><span data-lang-zh>算绘分离架构</span><span data-lang-en>Architecture</span></a>
+        <a href="#modules"><span data-lang-zh>模块矩阵</span><span data-lang-en>Modules</span></a>
+        <a href="#ai-mcp"><span data-lang-zh>AI / MCP 接入</span><span data-lang-en>AI &amp; MCP</span></a>
+        <a href="#manuals"><span data-lang-zh>Pandoc 技术手册</span><span data-lang-en>Pandoc Manuals</span></a>
+        <button type="button" id="lang-switch" class="lang-toggle" aria-label="切换语言 / Switch Language">EN / 中文</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="monograph-kicker">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>QPULSE v0.1.0 &middot; DETERMINISTIC QUANTITATIVE TOOLING &middot; ZERO TELEMETRY BYOD</span>
+          </div>
+          <h1>
+            <span data-lang-zh>严格因果 Point-in-Time 计算内核与十万 K 线高频画布原语</span>
+            <span data-lang-en>Strict Point-in-Time Quantitative Kernel &amp; 100k-Bar Canvas Primitives</span>
+          </h1>
+          <p class="hero-lead">
+            <span data-lang-zh>
+              <strong>QPulse（量化脉搏）</strong>将零第三方运行时依赖的 Python 严格因果背离状态机与闭式临界价内核（<code>qstruct-core</code>），同框架无关的 Lightweight Charts v5 高性能技术结构与交互画线原语（<code>@qpulse/lwc-ta-primitives</code>）彻底解耦——消除二进制浮点截断漂移与未来函数偷看，原生内置 8 个自带数据（BYOD）MCP 工具。
+            </span>
+            <span data-lang-en>
+              <strong>QPulse</strong> cleanly decouples zero-dependency Python Point-in-Time structural divergence state machines &amp; closed-form critical price solvers (<code>qstruct-core</code>) from framework-agnostic Lightweight Charts v5 canvas overlays &amp; interactive drawing tools (<code>@qpulse/lwc-ta-primitives</code>)—eliminating floating-point step drift and lookahead bias with 8 built-in BYOD MCP tools.
+            </span>
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#showcase">
+              <span data-lang-zh>检视沪深 300 实盘组件 GIF</span>
+              <span data-lang-en>Inspect CSI 300 Live GIFs</span>
+            </a>
+            <a class="btn" href="/qpulse/manual.html">
+              <span data-lang-zh>阅读 Pandoc 完整技术手册</span>
+              <span data-lang-en>Read Pandoc Technical Manual</span>
+            </a>
+            <a class="btn" href="https://github.com/lb1121/lwc-ta-primitives" rel="noopener">lwc-ta-primitives</a>
+            <a class="btn" href="https://github.com/lb1121/qstruct-core" rel="noopener">qstruct-core</a>
+            <a class="btn" href="/qpulse/llms.txt">llms.txt</a>
+          </div>
+          <div class="invariant-strip">
+            <span><strong>Decimal Truncation:</strong> quantize(0.23, 0.01) == 23</span>
+            <span><strong>PIT Audit:</strong> multi-cutoff 0 historical drift</span>
+            <span><strong>3-OS CI:</strong> Linux &middot; macOS &middot; Windows</span>
+          </div>
+        </div>
+
+        <aside class="telemetry-ledger" aria-label="QPulse 一手实测性能账本">
+          <div class="ledger-head">
+            <span>REPRODUCIBLE BENCHMARK LEDGER</span>
+            <span class="ledger-status">VERIFIED v0.1.0</span>
+          </div>
+          <div class="ledger-cells">
+            <div class="ledger-cell">
+              <span class="ledger-val emerald">1.010 ms</span>
+              <span class="ledger-label" data-lang-zh>100,000 根 K 线多原语联合渲染中位帧耗时（O(log N) 视口裁剪）</span>
+              <span class="ledger-label" data-lang-en>Median frame render across 100,000 bars with O(log N) viewport culling</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="ledger-val cyan">67.1 ms</span>
+              <span class="ledger-label" data-lang-zh>2,000 根 K 线 7 态背离状态机（42.9 ms）+ 分型中枢（24.2 ms）总耗时</span>
+              <span class="ledger-label" data-lang-en>2,000-bar 7-state divergence FSM (42.9 ms) + fractal geometry (24.2 ms)</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="ledger-val">22.15 KB</span>
+              <span class="ledger-label" data-lang-zh>前端核心全部 5 大子路径 Gzip 总体积（Vue 3 适配层仅 2.54 KB gz）</span>
+              <span class="ledger-label" data-lang-en>Total gzipped bundle across all 5 core subpaths (Vue 3 adapter: 2.54 KB gz)</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="ledger-val emerald">0 Deps / 8 MCP</span>
+              <span class="ledger-label" data-lang-zh>Python 纯标准库内核零必选依赖 + 前后端共 8 个零克隆 stdio MCP 工具</span>
+              <span class="ledger-label" data-lang-en>Pure Python stdlib runtime + 8 zero-clone stdio BYOD MCP tools</span>
+            </div>
+          </div>
+          <div class="ledger-foot">
+            <span data-lang-zh>盘中未收盘隔离契约：<code>confirmed_last_bar=False &rarr; preview=True, triggered=False</code></span>
+            <span data-lang-en>Unclosed-bar quarantine: <code>confirmed_last_bar=False &rarr; preview=True, triggered=False</code></span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="showcase" aria-labelledby="showcase-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="showcase-heading">
+            <span data-lang-zh>沪深 300 指数（000300.SH）实盘组件 GIF 演示台</span>
+            <span data-lang-en>CSI 300 Index (000300.SH) Real-Market Component GIF Workbench</span>
+          </h2>
+          <p class="section-sub">
+            <span data-lang-zh>基于真实公开沪深 300 指数 240 根日线数据，由 <code>qstruct-core</code> 实时解算并在 Chromium 中通过 <code>@qpulse/lwc-ta-primitives</code> 原生渲染录制。点击任一动图可开启全屏高清灯箱检视细节。</span>
+            <span data-lang-en>Recorded on 240 real CSI 300 daily bars computed by <code>qstruct-core</code> and rendered live in Chromium via <code>@qpulse/lwc-ta-primitives</code>. Click either GIF to inspect in full-resolution lightbox mode.</span>
+          </p>
+        </div>
+        <div class="view-switcher" role="group" aria-label="视图切换">
+          <button type="button" class="view-btn active" data-view="dual">
+            <span data-lang-zh>双栏同屏</span><span data-lang-en>Dual View</span>
+          </button>
+          <button type="button" class="view-btn" data-view="lwc">
+            <span data-lang-zh>放大图表原语</span><span data-lang-en>Focus Charting</span>
+          </button>
+          <button type="button" class="view-btn" data-view="pit">
+            <span data-lang-zh>放大因果审计</span><span data-lang-en>Focus PIT Kernel</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="gif-workbench" id="gif-stage">
+        <article class="gif-card" data-pane="lwc">
+          <div class="gif-chrome">
+            <span class="gif-title">@qpulse/lwc-ta-primitives &mdash; 100k-Bar Canvas &amp; Drawings</span>
+            <button type="button" class="zoom-trigger" data-zoom-src="/qpulse/assets/csi300-lwc-showcase.gif" data-zoom-caption="@qpulse/lwc-ta-primitives — 沪深 300 指数全图层画布原语与交互画线实盘演示">
+              <span data-lang-zh>全屏放大 GIF</span><span data-lang-en>Zoom HD GIF</span>
+            </button>
+          </div>
+          <div class="gif-frame" data-zoom-src="/qpulse/assets/csi300-lwc-showcase.gif" data-zoom-caption="@qpulse/lwc-ta-primitives — 沪深 300 指数全图层画布原语与交互画线实盘演示">
+            <img src="/qpulse/assets/csi300-lwc-showcase.gif" alt="沪深 300 指数实盘绘图演示 — @qpulse/lwc-ta-primitives" width="1200" height="675" />
+          </div>
+          <div class="gif-notes">
+            <div>
+              <span data-lang-zh><strong>前端画布全图层同屏实测</strong>：在 Lightweight Charts v5 双坐标空间上叠加 25/90 双 EMA 趋势通道填充带、九转 Setup-9 序列、多车道防碰撞背离药丸标签、固定边界 <code>[ZD, ZG]</code> 缠论中枢（滚出右边界依然保持最新高低引导线）以及交互式斐波那契黄金口袋、平行通道、矩形与测幅标尺。</span>
+              <span data-lang-en><strong>Full-Overlay Canvas Showcase</strong>: Renders 25/90 Dual-EMA ribbon, Setup-9 counts, collision-free multi-lane divergence pills, fixed-boundary <code>[ZD, ZG]</code> pivots with persistent right-edge guide lines, and interactive Fibonacci golden pocket, parallel channel, rectangle, and ruler drawings on Lightweight Charts v5.</span>
+            </div>
+            <div class="layer-tags">
+              <span class="layer-tag pit-ok">O(log N) Viewport Culling</span>
+              <span class="layer-tag">DualEmaChannel</span>
+              <span class="layer-tag">QuantStructure</span>
+              <span class="layer-tag pit-warn">Zhongshu [ZD, ZG]</span>
+              <span class="layer-tag">InteractiveDrawing (Fib / Ruler)</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="gif-card" data-pane="pit">
+          <div class="gif-chrome">
+            <span class="gif-title">qstruct-core &mdash; Strict PIT FSM &amp; O(1) Critical Prices</span>
+            <button type="button" class="zoom-trigger" data-zoom-src="/qpulse/assets/csi300-qstruct-pit.gif" data-zoom-caption="qstruct-core — 沪深 300 指数因果背离状态机、闭式临界价与前缀不变性动态审计演示">
+              <span data-lang-zh>全屏放大 GIF</span><span data-lang-en>Zoom HD GIF</span>
+            </button>
+          </div>
+          <div class="gif-frame" data-zoom-src="/qpulse/assets/csi300-qstruct-pit.gif" data-zoom-caption="qstruct-core — 沪深 300 指数因果背离状态机、闭式临界价与前缀不变性动态审计演示">
+            <img src="/qpulse/assets/csi300-qstruct-pit.gif" alt="沪深 300 指数实盘计算演示 — qstruct-core 严格 PIT 状态机与审计" width="1200" height="675" />
+          </div>
+          <div class="gif-notes">
+            <div>
+              <span data-lang-zh><strong>后端严格因果计算与防穿越实证</strong>：展示与 pandas 对齐的跳过内部 <code>NaN</code> 递推 MACD、<code>Decimal</code> 台阶精确量化、O(1) 闭式反解拐点价 <code>x_form</code> / 交叉价 <code>x_cross</code> / 消失价 <code>x_vanish</code>、盘中未收盘预览态强制隔离，以及多截点追加未来 K 线的前缀不变性动态审计（<code>PASS · 0 漂移</code>）。</span>
+              <span data-lang-en><strong>Causal State Machine &amp; Prefix-Invariance Proof</strong>: Demonstrates NaN-skipping recursive MACD, exact <code>Decimal</code> step truncation, O(1) closed-form critical prices (<code>x_form</code>, <code>x_cross</code>, <code>x_vanish</code>), unclosed-bar preview quarantine, and multi-cutoff dynamic prefix-invariance auditing (<code>PASS · 0 drift</code>).</span>
+            </div>
+            <div class="layer-tags">
+              <span class="layer-tag pit-ok">Prefix-Invariant (0 Drift)</span>
+              <span class="layer-tag">7-State Divergence FSM</span>
+              <span class="layer-tag">O(1) Critical Prices</span>
+              <span class="layer-tag">Decimal Exact Step</span>
+              <span class="layer-tag pit-warn">preview=True Quarantine</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="repositories" aria-labelledby="repos-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="repos-heading">
+            <span data-lang-zh>三大解耦开源仓库拓扑</span>
+            <span data-lang-en>Three Decoupled Open-Source Repositories</span>
+          </h2>
+          <p class="section-sub">
+            <span data-lang-zh>计算内核与前端渲染原语完全独立打包、零耦合依赖，既可组合构建专业投研工作台，也可单独嵌入现有 Python 策略管线或任意前端框架。</span>
+            <span data-lang-en>The Python calculation kernel and TypeScript charting primitives ship independently with zero cross-coupling—combine them end-to-end or adopt either standalone.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="repo-trio">
+        <article class="repo-panel">
+          <div>
+            <div class="repo-meta">TYPESCRIPT &middot; LWC v5 &middot; APACHE-2.0</div>
+            <h3>@qpulse/lwc-ta-primitives</h3>
+            <p>
+              <span data-lang-zh>超轻量（<code>22.15 KB gz</code>）框架无关画布原语库，按 5 大子路径按需 Tree-Shaking，100,000 根 K 线 <code>1.010 ms/帧</code>，附 Vue 3 组合式适配包 <code>@qpulse/lwc-ta-vue</code> 与 3 个校验/生成 MCP 工具。</span>
+              <span data-lang-en>Framework-agnostic <code>22.15 KB gz</code> canvas overlay &amp; interactive drawing suite across 5 tree-shakeable subpaths, achieving <code>1.010 ms/frame</code> on 100k bars, plus <code>@qpulse/lwc-ta-vue</code> and 3 MCP tools.</span>
+            </p>
+          </div>
+          <div class="repo-links">
+            <a href="/qpulse/lwc-ta-primitives/"><span data-lang-zh>组件专项页</span><span data-lang-en>Overview</span></a>
+            <a href="/qpulse/lwc-ta-primitives/manual.html"><span data-lang-zh>Pandoc 手册</span><span data-lang-en>Pandoc Manual</span></a>
+            <a href="https://github.com/lb1121/lwc-ta-primitives" rel="noopener">GitHub</a>
+          </div>
+        </article>
+
+        <article class="repo-panel">
+          <div>
+            <div class="repo-meta">PYTHON 3.10+ &middot; 0 DEPS &middot; AGPL-3.0 / COMMERCIAL</div>
+            <h3>qstruct-core</h3>
+            <p>
+              <span data-lang-zh>纯 Python 标准库零依赖量化结构内核：涵盖递推 MACD、<code>Decimal</code> 截断、7 态背离状态机、O(1) 闭式临界价、因果九转、双 EMA/波动通道、分型中枢几何、AST/动态未来函数审计及 5 个 BYOD MCP 工具。</span>
+              <span data-lang-en>Zero-dependency Python 3.10+ engine featuring recursive MACD, <code>Decimal</code> truncation, 7-state divergence FSM, O(1) critical prices, Setup-9, fractal pivots, AST/dynamic PIT audit, and 5 BYOD MCP tools.</span>
+            </p>
+          </div>
+          <div class="repo-links">
+            <a href="/qpulse/qstruct-core/"><span data-lang-zh>内核专项页</span><span data-lang-en>Overview</span></a>
+            <a href="/qpulse/qstruct-core/manual.html"><span data-lang-zh>Pandoc 手册</span><span data-lang-en>Pandoc Manual</span></a>
+            <a href="https://github.com/lb1121/qstruct-core" rel="noopener">GitHub</a>
+          </div>
+        </article>
+
+        <article class="repo-panel">
+          <div>
+            <div class="repo-meta">ECOSYSTEM PORTAL &middot; PANDOC BUNDLE &middot; APACHE-2.0</div>
+            <h3>lb1121/qpulse</h3>
+            <p>
+              <span data-lang-zh>QPulse 开源生态总入口、端到端算绘分离数据契约规范、沪深 300 实盘基准演示资产，以及由 Pandoc 编译的完整中文技术手册静态路由包。</span>
+              <span data-lang-en>Unified QPulse ecosystem portal, BYOD compute-to-canvas JSON schema specification, real CSI 300 benchmark assets, and Pandoc-compiled technical manual bundle.</span>
+            </p>
+          </div>
+          <div class="repo-links">
+            <a href="/qpulse/manual.html"><span data-lang-zh>总览技术手册</span><span data-lang-en>Ecosystem Manual</span></a>
+            <a href="/qpulse/ROUTE_MANIFEST.json">ROUTE_MANIFEST</a>
+            <a href="https://github.com/lb1121/qpulse" rel="noopener">GitHub</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="architecture" aria-labelledby="arch-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="arch-heading">
+            <span data-lang-zh>算绘分离数据契约与严格因果物理隔离</span>
+            <span data-lang-en>Compute-Canvas Decoupling &amp; Causal PIT Isolation</span>
+          </h2>
+          <p class="section-sub">
+            <span data-lang-zh>全系遵循自带数据源（Bring Your Own Data）零网络请求原则，在架构层将“可用于回测/实盘因果判定的状态机”与“含回溯确认的分型几何展示”物理隔离。</span>
+            <span data-lang-en>Strict BYOD architecture with zero outbound requests, physically separating causal Point-in-Time state machines from retrospective geometric overlays.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="arch-box">
+        <img src="/qpulse/assets/architecture.svg" alt="QPulse 端到端算绘分离架构图" width="1120" height="340" />
+      </div>
+
+      <div class="boundary-grid">
+        <div class="boundary-card causal">
+          <h3>
+            <span data-lang-zh>严格因果安全域（Causal / Prefix-Invariant）</span>
+            <span data-lang-en>Causal &amp; Prefix-Invariant Domain</span>
+          </h3>
+          <p>
+            <span data-lang-zh><code>math_core</code>、<code>exhaustion</code>、<code>channel</code> 与 <code>structure_fsm</code> 在任意时刻 <code>t</code> 的输出仅依赖 <code>[0..t]</code> 已收盘前缀；追加未来行情后历史事件零漂移（经 <code>audit_prefix_invariance</code> 多截点逐点核验）。当末根 K 线处于盘中未收盘时，传入 <code>confirmed_last_bar=False</code> 强制输出 <code>preview=True, triggered=False</code>。</span>
+            <span data-lang-en><code>math_core</code>, <code>exhaustion</code>, <code>channel</code>, and <code>structure_fsm</code> depend strictly on closed bars <code>[0..t]</code> with zero historical mutation when future bars arrive. Passing <code>confirmed_last_bar=False</code> enforces <code>preview=True, triggered=False</code>.</span>
+          </p>
+        </div>
+        <div class="boundary-card display">
+          <h3>
+            <span data-lang-zh>回溯几何展示域（Explicit <code>pit_safe=False</code>）</span>
+            <span data-lang-en>Retrospective Geometry Domain (<code>pit_safe=False</code>)</span>
+          </h3>
+          <p>
+            <span data-lang-zh>顶底分型、笔、线段与固定边界 <code>[ZD, ZG]</code> 中枢（<code>fractal_geometry</code> / <code>center_pivots</code>）在定义上需等待后续 K 线完成结构确认。QPulse 在返回载荷与类型签名中显式打标 <code>pit_safe=False</code>，防止研究者误将回溯画线直接当作盘中当时时刻的因果触发点。</span>
+            <span data-lang-en>Fractals, strokes (Bi), segments, and <code>[ZD, ZG]</code> pivots inherently require subsequent bars for geometric confirmation and are explicitly tagged <code>pit_safe=False</code> so retrospective overlays are never mistaken for causal bar-close triggers.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modules" aria-labelledby="modules-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="modules-heading">
+            <span data-lang-zh>双引擎全模块与子包工程规格</span>
+            <span data-lang-en>Full Module &amp; Subpath Engineering Specifications</span>
+          </h2>
+        </div>
+      </div>
+
+      <div class="tab-bar" role="tablist" aria-label="组件规格切换">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab-target="panel-lwc">
+          @qpulse/lwc-ta-primitives (TypeScript / 8 Packages &amp; Subpaths)
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab-target="panel-qstruct">
+          qstruct-core (Python 3.10+ / 11 Pure-Stdlib Modules)
+        </button>
+      </div>
+
+      <div id="panel-lwc" class="tab-panel active" role="tabpanel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>包 / 子路径</th>
+                <th>实测 Gzip</th>
+                <th>核心导出 API</th>
+                <th>工程能力与性能边界</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@qpulse/lwc-ta-primitives/core</code></td>
+                <td><code>1.70 KB</code></td>
+                <td><code>createCoordinateHelper</code> &middot; <code>cullByLogicalRange</code> &middot; <code>resolveStructureTheme</code></td>
+                <td>10,000 次 O(log N) 二分时间轴吸附仅 <code>1.263 ms</code>、视口逻辑区间裁剪、明暗 CSS 令牌注入</td>
+              </tr>
+              <tr>
+                <td><code>@qpulse/lwc-ta-primitives/channel</code></td>
+                <td><code>2.94 KB</code></td>
+                <td><code>DualEmaChannelPrimitive</code> &middot; <code>ExhaustionCountPrimitive</code> &middot; <code>calcDualEmaChannel</code></td>
+                <td>25/90 双 EMA 趋势通道填充带与九转 Setup-9 序列标记（自动裁剪非活跃残段）</td>
+              </tr>
+              <tr>
+                <td><code>@qpulse/lwc-ta-primitives/structure</code></td>
+                <td><code>8.22 KB</code></td>
+                <td><code>QuantStructurePrimitive</code> &middot; <code>layoutStructureLabels</code> &middot; <code>buildStructureTooltipRows</code></td>
+                <td>钝化/形成/确认/消失药丸标注、多车道防碰撞排版、HiDPI <code>2x</code> 缩放与未收盘预览虚线隔离</td>
+              </tr>
+              <tr>
+                <td><code>@qpulse/lwc-ta-primitives/chanlun</code></td>
+                <td><code>4.30 KB</code></td>
+                <td><code>FractalCenterPrimitive</code> &middot; <code>BiPaneView</code> &middot; <code>SegmentPaneView</code> &middot; <code>ZhongshuPaneView</code></td>
+                <td>分型、笔、线段、固定 <code>[ZD, ZG]</code> 中枢（右移滚过 <code>end_date</code> 持续保留引导线）与 1/2/3 类买卖点</td>
+              </tr>
+              <tr>
+                <td><code>@qpulse/lwc-ta-primitives/drawings</code></td>
+                <td><code>4.99 KB</code></td>
+                <td><code>InteractiveDrawingPrimitive</code> &middot; <code>drawingGeometry</code> &middot; <code>DrawingStorageAdapter</code></td>
+                <td>趋势线、射线、平行通道、矩形、斐波那契黄金口袋、测幅与盈亏比标尺；5 方法可插拔持久化契约</td>
+              </tr>
+              <tr>
+                <td><code>@qpulse/lwc-ta-vue</code></td>
+                <td><code>2.54 KB</code></td>
+                <td><code>useKlineChart</code> &middot; <code>useDrawingController</code> &middot; <code>StructureTooltip.vue</code></td>
+                <td>可选 Vue 3 组合式 API 封装，内置 Memory / LocalStorage / REST 画线存储适配器与开箱悬浮提示</td>
+              </tr>
+              <tr>
+                <td><code>@qpulse/lwc-ta-mcp</code> &amp; <code>cli</code></td>
+                <td><code>0 runtime deps</code></td>
+                <td><code>lwc_ta_list_primitives</code> &middot; <code>lwc_ta_generate_integration</code> &middot; <code>lwc_ta_validate_payload</code></td>
+                <td>3 个 stdio MCP 工具（自动拦截分钟线非 Unix 秒整数与中枢 <code>zg &lt; zd</code> 错误）与 5 大 AI 宿主一键配置</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="panel-qstruct" class="tab-panel" role="tabpanel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>标准库模块</th>
+                <th>核心导出 API</th>
+                <th>数学与工程职责</th>
+                <th>PIT 因果属性</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>types.py</code></td>
+                <td><code>BarRecord</code> &middot; <code>StructureConfig</code> &middot; <code>TrendZoneState</code></td>
+                <td>OHLCV 序列归一化与全参数不可变配置契约（纯客观区态枚举，零投资建议术语）</td>
+                <td>因果安全</td>
+              </tr>
+              <tr>
+                <td><code>math_core.py</code></td>
+                <td><code>compute_macd_records</code> &middot; <code>quantize</code> &middot; <code>solve_critical_prices</code></td>
+                <td>跳过内部 <code>NaN</code> 的递推 MACD、<code>Decimal</code> 台阶截断、O(1) 闭式反解 <code>x_form / x_cross / x_vanish</code></td>
+                <td>因果安全</td>
+              </tr>
+              <tr>
+                <td><code>exhaustion.py</code></td>
+                <td><code>calc_exhaustion_setup</code></td>
+                <td>严格因果九转 Setup-9 衰竭计数（支持 <code>tie_mode</code> 与 <code>perfect_setup</code> 完美形态核验）</td>
+                <td>因果安全</td>
+              </tr>
+              <tr>
+                <td><code>channel.py</code></td>
+                <td><code>calc_dual_ema_channel</code> &middot; <code>calc_sma_sigma_channel</code> &middot; <code>classify_trend_zone</code></td>
+                <td>25/90 双 EMA 趋势通道、SMA&plusmn;k&sigma; 波动带与五档客观空间位置分类</td>
+                <td>因果安全</td>
+              </tr>
+              <tr>
+                <td><code>structure_fsm.py</code></td>
+                <td><code>run_structure_fsm</code> &middot; <code>analyze_quant_structure</code></td>
+                <td>7 态背离有限状态机（钝化&rarr;形成&rarr;确认/消失/超时），盘中未收盘强制 <code>preview=True</code></td>
+                <td>因果安全</td>
+              </tr>
+              <tr>
+                <td><code>fractal_geometry.py</code></td>
+                <td><code>remove_include</code> &middot; <code>find_fractals</code> &middot; <code>build_bis</code> &middot; <code>build_segments</code></td>
+                <td>K 线包含关系处理、顶底分型识别、笔与线段几何构建（2,000 根联合中枢耗时 <code>24.2 ms</code>）</td>
+                <td><code>pit_safe=False</code></td>
+              </tr>
+              <tr>
+                <td><code>center_pivots.py</code></td>
+                <td><code>build_zhongshu</code> &middot; <code>find_bsps</code> &middot; <code>analyze_fractal_centers</code> &middot; <code>to_annotations</code></td>
+                <td>前三笔锁定固定边界 <code>[ZD, ZG]</code> 中枢、1/2/3 类买卖点几何标注与前端画布直通字典</td>
+                <td><code>pit_safe=False</code></td>
+              </tr>
+              <tr>
+                <td><code>pit_audit.py</code></td>
+                <td><code>audit_prefix_invariance</code> &middot; <code>scan_code_for_lookahead</code></td>
+                <td>多截点追加未来数据动态前缀不变性审计 + Python AST 静态未来函数扫描（拦截 <code>shift(-n)</code> / <code>bfill</code>）</td>
+                <td>防穿越审计器</td>
+              </tr>
+              <tr>
+                <td><code>plugins.py</code> &middot; <code>mcp_server.py</code> &middot; <code>cli.py</code></td>
+                <td><code>qstruct-mcp</code> (5 Tools) &middot; <code>qstruct init-ai / bench</code></td>
+                <td><code>entry_points</code> 扩展底座、严格 RFC-8259 JSON（<code>allow_nan=False</code>）5 工具 MCP 服务与基准 CLI</td>
+                <td>因果安全工具链</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ai-mcp" aria-labelledby="mcp-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="mcp-heading">
+            <span data-lang-zh>快速安装与 AI 编码宿主（8 个 BYOD MCP 工具）一键接入</span>
+            <span data-lang-en>Quickstart &amp; Zero-Clone AI Agent MCP Integration (8 Tools)</span>
+          </h2>
+          <p class="section-sub">
+            <span data-lang-zh>原生兼容 Claude Code、Codex、Gemini、Cursor 与 Antigravity，提供 <code>init-ai</code> 一键配置生成、<code>SKILL.md</code> 与 <code>llms.txt</code>。</span>
+            <span data-lang-en>First-class support for Claude Code, Codex, Gemini, Cursor, and Antigravity via <code>init-ai</code>, bundled <code>SKILL.md</code> guides, and <code>llms.txt</code>.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-card">
+          <div class="code-head">
+            <span>Python Kernel &amp; 5-Tool BYOD MCP (qstruct-core)</span>
+            <button type="button" class="copy-btn" data-copy-target="code-py">Copy</button>
+          </div>
+          <pre id="code-py"><code>pip install qstruct-core
+pip install "qstruct-core[dataframe,mcp]"
+
+# 零克隆启动 5 工具 stdio MCP / 复现 2,000 根 K 线基准
+uvx --from "qstruct-core[mcp]" qstruct-mcp
+qstruct init-ai --client claude --print-only
+qstruct bench --bars 2000</code></pre>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span>LWC v5 Primitives &amp; 3-Tool MCP (@qpulse/lwc-ta-primitives)</span>
+            <button type="button" class="copy-btn" data-copy-target="code-ts">Copy</button>
+          </div>
+          <pre id="code-ts"><code>npm install @qpulse/lwc-ta-primitives lightweight-charts
+npm install @qpulse/lwc-ta-vue   # 可选：Vue 3 组合式适配层
+
+# 零克隆启动 3 工具前端画布接入与载荷校验 MCP
+npx -y @qpulse/lwc-ta-mcp
+npx @qpulse/lwc-ta-cli init-ai --client claude --print-only</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="manuals" aria-labelledby="manuals-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="manuals-heading">
+            <span data-lang-zh>Pandoc 完整技术手册（三卷本在线直读）</span>
+            <span data-lang-en>Pandoc Technical Manuals (Three-Volume Reference)</span>
+          </h2>
+          <p class="section-sub">
+            <span data-lang-zh>由 Pandoc 从仓库权威 <code>TECHNICAL_MANUAL.md</code> 编译生成的带侧边章节目录独立 HTML5 技术手册，所有公式推导、状态转移表与部署配置均已在此域名同源托管。</span>
+            <span data-lang-en>Standalone HTML5 technical manuals compiled directly from authoritative Markdown specifications via Pandoc with sticky chapter navigation.</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="manual-grid">
+        <a class="manual-card" href="/qpulse/manual.html">
+          <div>
+            <div class="manual-vol">VOLUME I &middot; ECOSYSTEM &amp; DEPLOYMENT</div>
+            <h3>QPulse 开源量化体系总览与部署手册</h3>
+            <p>仓库拓扑、BYOD 算绘分离 JSON 数据契约、沪深 300 实盘演示说明、Nginx / Caddy / Cloudflare Pages 路由挂载与双许可边界。</p>
+          </div>
+          <span class="manual-cta">/qpulse/manual.html &rarr;</span>
+        </a>
+
+        <a class="manual-card" href="/qpulse/qstruct-core/manual.html">
+          <div>
+            <div class="manual-vol">VOLUME II &middot; PYTHON PIT KERNEL</div>
+            <h3>qstruct-core 严格因果计算内核技术手册</h3>
+            <p>递推 MACD 与 Decimal 台阶截断数学定义、O(1) 闭式临界价方程反解、7 态背离有限状态机转移表、前缀不变性审计与 5 个 MCP 工具规格。</p>
+          </div>
+          <span class="manual-cta">/qpulse/qstruct-core/manual.html &rarr;</span>
+        </a>
+
+        <a class="manual-card" href="/qpulse/lwc-ta-primitives/manual.html">
+          <div>
+            <div class="manual-vol">VOLUME III &middot; 100K-BAR LWC v5 CANVAS</div>
+            <h3>@qpulse/lwc-ta-primitives 画布原语技术手册</h3>
+            <p>Lightweight Charts v5 双坐标空间管线、O(log N) 视口逻辑区间裁剪、HiDPI 像素对齐、交互画线 5 方法存储契约与分钟线 Unix 秒校验规范。</p>
+          </div>
+          <span class="manual-cta">/qpulse/lwc-ta-primitives/manual.html &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="disclaimer">
+        <strong>非官方关联与工具属性免责声明（Non-Affiliation &amp; Tool-Only Disclaimer）：</strong>
+        QPulse 属于独立洁净室实现的开源数学计算与图表可视化工程组件，与任何商业行情终端厂商或个人作者无关联或背书关系；全系不内置行情源、不发起网络请求、仅输出客观几何与数学状态码，<strong>不构成任何投资建议、交易信号或仓位指令</strong>。
+      </div>
+      <span>QPulse Quantitative Suite &middot; Maintained by <a href="https://github.com/lb1121" rel="noopener">lb1121</a> &middot; Hosted on <a href="/">shieldlab.top</a></span>
+      <span>
+        <a href="/qpulse/manual.html">总览手册</a> &middot;
+        <a href="/qpulse/qstruct-core/">qstruct-core</a> &middot;
+        <a href="/qpulse/lwc-ta-primitives/">lwc-ta-primitives</a> &middot;
+        <a href="/qpulse/llms.txt">llms.txt</a> &middot;
+        <a href="https://github.com/lb1121/qpulse" rel="noopener">GitHub</a>
+      </span>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="gif-lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="lightbox-bar">
+      <span id="lightbox-caption">QPulse Live CSI 300 GIF</span>
+      <button type="button" class="btn" id="lightbox-close">ESC / 关闭高清预览</button>
+    </div>
+    <img id="lightbox-img" src="/qpulse/assets/csi300-lwc-showcase.gif" alt="QPulse 高清实盘演示预览" />
+  </div>
+
+  <script>
+    (function () {
+      var langBtn = document.getElementById('lang-switch');
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          var isEn = document.body.classList.toggle('lang-en');
+          document.documentElement.lang = isEn ? 'en' : 'zh-CN';
+        });
+      }
+
+      var stage = document.getElementById('gif-stage');
+      var viewBtns = document.querySelectorAll('[data-view]');
+      viewBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-view');
+          viewBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          if (stage) {
+            stage.classList.remove('mode-lwc', 'mode-pit');
+            if (mode === 'lwc') stage.classList.add('mode-lwc');
+            if (mode === 'pit') stage.classList.add('mode-pit');
+          }
+        });
+      });
+
+      var tabBtns = document.querySelectorAll('[data-tab-target]');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-tab-target');
+          tabBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach(function (panel) {
+            panel.classList.toggle('active', panel.id === targetId);
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var el = document.getElementById(btn.getAttribute('data-copy-target'));
+          if (!el || !navigator.clipboard) return;
+          navigator.clipboard.writeText(el.innerText).then(function () {
+            var prev = btn.textContent;
+            btn.textContent = 'Copied';
+            setTimeout(function () { btn.textContent = prev; }, 1400);
+          });
+        });
+      });
+
+      var box = document.getElementById('gif-lightbox');
+      var boxImg = document.getElementById('lightbox-img');
+      var boxCap = document.getElementById('lightbox-caption');
+      var boxClose = document.getElementById('lightbox-close');
+      document.querySelectorAll('[data-zoom-src]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          if (!box || !boxImg) return;
+          boxImg.src = el.getAttribute('data-zoom-src');
+          if (boxCap) boxCap.textContent = el.getAttribute('data-zoom-caption') || 'QPulse Live Showcase';
+          box.hidden = false;
+        });
+      });
+      function closeBox() { if (box) box.hidden = true; }
+      if (boxClose) boxClose.addEventListener('click', closeBox);
+      if (box) {
+        box.addEventListener('click', function (e) { if (e.target === box) closeBox(); });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeBox();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>qstruct-core 完整技术手册 — QPulse 技术手册</title>
+  <meta name="description" content="QPulse 开源量化体系完整中文技术手册，由 Pandoc 自动编译生成。" />
+  <meta name="robots" content="index, follow" />
+  <meta name="qpulse-domain" content="shieldlab.top" />
+  <meta name="qpulse-base-route" content="/qpulse" />
+  <style>
+    :root {
+      --qp-bg: #070C14;
+      --qp-surface: #0E1624;
+      --qp-surface-2: #121E31;
+      --qp-line: #1E2D42;
+      --qp-ink: #E8EFF8;
+      --qp-muted: #93A7BF;
+      --qp-accent: #38BDF8;
+      --qp-ok: #34D399;
+      --qp-warn: #FBBF24;
+      --qp-radius: 10px;
+      --qp-max-w: 1320px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 86% 0%, rgba(14,165,233,0.12), transparent 36%), var(--qp-bg);
+      color: var(--qp-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      line-height: 1.72;
+      font-size: 15px;
+    }
+    a { color: var(--qp-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--qp-accent); outline-offset: 2px; }
+    .qp-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7,12,20,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--qp-line);
+    }
+    .qp-nav-inner {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 12px 24px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .qp-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--qp-ink); }
+    .qp-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; }
+    .qp-links a { color: var(--qp-muted); }
+    .qp-links a.active, .qp-links a:hover { color: var(--qp-accent); text-decoration: none; }
+    .qp-layout {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 28px 24px 72px;
+      display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 36px; align-items: start;
+    }
+    #TOC {
+      position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto;
+      background: var(--qp-surface); border: 1px solid var(--qp-line); border-radius: var(--qp-radius);
+      padding: 16px 18px; font-size: 13px;
+    }
+    #TOC::before {
+      content: "目录"; display: block; font-size: 12px; font-weight: 700;
+      color: var(--qp-muted); letter-spacing: 0.08em; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--qp-line);
+    }
+    #TOC ul { list-style: none; padding-left: 12px; margin: 4px 0; }
+    #TOC > ul { padding-left: 0; }
+    #TOC li { margin: 5px 0; }
+    #TOC a { color: var(--qp-muted); }
+    #TOC a:hover { color: var(--qp-accent); }
+    main { min-width: 0; max-width: 82ch; }
+    header#title-block-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--qp-line); }
+    header#title-block-header h1.title { font-size: clamp(1.9rem, 3.2vw, 2.55rem); margin: 0 0 10px; line-height: 1.25; }
+    header#title-block-header .subtitle { color: var(--qp-muted); margin: 0 0 8px; font-size: 1.05rem; }
+    header#title-block-header .meta { font-size: 12.5px; color: var(--qp-muted); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    h1, h2, h3, h4 { color: #F8FAFC; scroll-margin-top: 84px; }
+    h2 { font-size: 1.45rem; margin: 2.2em 0 0.8em; padding-bottom: 8px; border-bottom: 1px solid var(--qp-line); }
+    h3 { font-size: 1.15rem; margin: 1.6em 0 0.6em; color: #BAE6FD; }
+    p, li { color: #D4DFEC; }
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.9em;
+      background: var(--qp-surface-2); padding: 2px 6px; border-radius: 5px; color: #7DD3FC;
+    }
+    pre {
+      background: #0A111D; border: 1px solid var(--qp-line); border-radius: var(--qp-radius);
+      padding: 16px 18px; overflow-x: auto; line-height: 1.55;
+    }
+    pre code { background: transparent; padding: 0; color: #E2E8F0; font-size: 13px; }
+    .table-wrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--qp-line); border-radius: var(--qp-radius); }
+    table { width: 100%; border-collapse: collapse; background: var(--qp-surface); font-size: 13.5px; margin: 16px 0; display: block; overflow-x: auto; }
+    th, td { padding: 10px 14px; border: 1px solid var(--qp-line); text-align: left; vertical-align: top; }
+    th { background: var(--qp-surface-2); color: #E2E8F0; font-weight: 600; white-space: nowrap; }
+    blockquote {
+      margin: 18px 0; padding: 12px 18px; border-left: 3px solid var(--qp-accent);
+      background: var(--qp-surface); border-radius: 0 var(--qp-radius) var(--qp-radius) 0; color: var(--qp-muted);
+    }
+    img { max-width: 100%; height: auto; border-radius: var(--qp-radius); border: 1px solid var(--qp-line); }
+    footer.qp-footer {
+      max-width: var(--qp-max-w); margin: 0 auto; padding: 24px;
+      border-top: 1px solid var(--qp-line); color: var(--qp-muted); font-size: 13px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    @media (max-width: 960px) {
+      .qp-layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px 56px; }
+      #TOC { position: static; max-height: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+  <script>
+    window.__QPULSE_SITE__ = {
+      hubUrl: "index.html",
+      qstructUrl: "../qstruct-core/index.html",
+      lwcUrl: "../lwc-ta-primitives/index.html",
+      baseRoute: "/qpulse",
+      feedbackUrl: "https://github.com/lb1121/qstruct-core/issues"
+    };
+  </script>
+</head>
+<body>
+  <nav class="qp-nav" aria-label="QPulse 生态导航">
+    <div class="qp-nav-inner">
+      <a class="qp-brand" href="/qpulse/qstruct-core/">
+        <img src="/qpulse/qstruct-core/assets/logo-mark.svg" alt="QPulse Logo" width="24" height="24" style="border:0" />
+        <span>QPulse 文档中心</span>
+      </a>
+      <div class="qp-links">
+        <a href="/qpulse">QPulse 总入口</a>
+        <a href="/qpulse/qstruct-core/">qstruct-core</a>
+        <a href="/qpulse/lwc-ta-primitives/">lwc-ta-primitives</a>
+        <a class="active" href="/qpulse/qstruct-core/manual.html">完整技术手册</a>
+        <a href="https://github.com/lb1121/qstruct-core/issues">提交 Issue</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="qp-layout">
+        <nav id="TOC" role="doc-toc" aria-label="文档目录">
+      <ul>
+      <li><a href="#1-设计目标与工程约束"
+      id="toc-1-设计目标与工程约束">1. 设计目标与工程约束</a></li>
+      <li><a href="#2-数学原理与闭式方程"
+      id="toc-2-数学原理与闭式方程">2. 数学原理与闭式方程</a>
+      <ul>
+      <li><a href="#21-递推-ema-与-macd兼容-pandas-nan-跳过语义"
+      id="toc-21-递推-ema-与-macd兼容-pandas-nan-跳过语义">2.1 递推 EMA
+      与 MACD（兼容 pandas NaN 跳过语义）</a></li>
+      <li><a href="#22-自适应数量级台阶量化decimal"
+      id="toc-22-自适应数量级台阶量化decimal">2.2
+      自适应数量级台阶量化（<code>Decimal</code>）</a></li>
+      <li><a href="#23-o1-闭式临界价反解solve_critical_prices"
+      id="toc-23-o1-闭式临界价反解solve_critical_prices">2.3
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>
+      闭式临界价反解（<code>solve_critical_prices</code>）</a></li>
+      </ul></li>
+      <li><a href="#3-全-11-模块-api-详解"
+      id="toc-3-全-11-模块-api-详解">3. 全 11 模块 API 详解</a></li>
+      <li><a href="#4-7-态背离状态机转移规则"
+      id="toc-4-7-态背离状态机转移规则">4. 7
+      态背离状态机转移规则</a></li>
+      <li><a href="#5-mcp-服务5-个-byod-工具与-cli"
+      id="toc-5-mcp-服务5-个-byod-工具与-cli">5. MCP 服务（5 个 BYOD
+      工具）与 CLI</a>
+      <ul>
+      <li><a
+      href="#51-mcp-工具列表uvx---from-qstruct-coremcp-qstruct-mcp"
+      id="toc-51-mcp-工具列表uvx---from-qstruct-coremcp-qstruct-mcp">5.1
+      MCP
+      工具列表（<code>uvx --from "qstruct-core[mcp]" qstruct-mcp</code>）</a></li>
+      <li><a href="#52-cli-命令" id="toc-52-cli-命令">5.2 CLI
+      命令</a></li>
+      </ul></li>
+      <li><a href="#6-性能基准与复现" id="toc-6-性能基准与复现">6.
+      性能基准与复现</a></li>
+      <li><a href="#7-安装双许可与反馈" id="toc-7-安装双许可与反馈">7.
+      安装、双许可与反馈</a></li>
+      </ul>
+    </nav>
+        <main>
+      <header id="title-block-header">
+        <h1 class="title">qstruct-core 完整技术手册</h1>
+        <p class="subtitle">零依赖、严格 Point-in-Time (PIT)
+量化结构、闭式临界价求解与防穿越审计内核</p>
+        <p class="meta">版本 0.1.0 · 更新 2027-01-02 · 由 Pandoc 编译 · 联系与反馈请走 <a href="https://github.com/lb1121/qstruct-core/issues">GitHub Issues</a></p>
+      </header>
+      <h2 id="1-设计目标与工程约束">1. 设计目标与工程约束</h2>
+      <p><code>qstruct-core</code> 是 QPulse 体系的 Python 3.10+
+      计算内核，坚持四项硬性工程约束：</p>
+      <ol type="1">
+      <li><strong>零三方运行时依赖</strong>：核心目录
+      <code>src/qstruct_core/</code> 仅导入 Python
+      标准库（<code>math</code>、<code>decimal</code>、<code>bisect</code>、<code>ast</code>、<code>dataclasses</code>、<code>json</code>、<code>importlib.metadata</code>），无需
+      C 编译链或 <code>TA-Lib</code>。</li>
+      <li><strong>严格因果（PIT）隔离</strong>：所有信号与状态机仅读取
+      <code>bar &lt;= t</code>
+      的历史数据；回溯展示层（<code>fractal_geometry.py</code>、<code>center_pivots.py</code>）显式标记
+      <code>pit_safe=False</code>。</li>
+      <li><strong>浮点精确性</strong>：采用
+      <code>Decimal(str(x)) / Decimal(str(unit))</code> 截断台阶，根除
+      <code>0.23 / 0.01 = 22.999999999999996</code>
+      引起的边界翻转。</li>
+      <li><strong>客观枚举输出</strong>：只返回
+      <code>ABOVE_BOTH</code>、<code>FORMING</code>、<code>CONFIRMED</code>、<code>HIGH_SETUP</code>
+      等客观状态码，不包含任何仓位指令或投资建议。</li>
+      </ol>
+      <h2 id="2-数学原理与闭式方程">2. 数学原理与闭式方程</h2>
+      <h3 id="21-递推-ema-与-macd兼容-pandas-nan-跳过语义">2.1 递推 EMA
+      与 MACD（兼容 pandas NaN 跳过语义）</h3>
+      <p>设快线周期
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>N</mi><mi>f</mi></msub><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">N_f=12</annotation></semantics></math>、慢线周期
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>N</mi><mi>s</mi></msub><mo>=</mo><mn>26</mn></mrow><annotation encoding="application/x-tex">N_s=26</annotation></semantics></math>、信号线周期
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>N</mi><mi>d</mi></msub><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">N_d=9</annotation></semantics></math>，对应平滑因子：</p>
+      <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>α</mi><mi>f</mi></msub><mo>=</mo><mfrac><mn>2</mn><mrow><msub><mi>N</mi><mi>f</mi></msub><mo>+</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>α</mi><mi>s</mi></msub><mo>=</mo><mfrac><mn>2</mn><mrow><msub><mi>N</mi><mi>s</mi></msub><mo>+</mo><mn>1</mn></mrow></mfrac><mo>,</mo><mspace width="1.0em"></mspace><msub><mi>α</mi><mi>d</mi></msub><mo>=</mo><mfrac><mn>2</mn><mrow><msub><mi>N</mi><mi>d</mi></msub><mo>+</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\alpha_f = \frac{2}{N_f + 1}, \quad \alpha_s = \frac{2}{N_s + 1}, \quad \alpha_d = \frac{2}{N_d + 1}</annotation></semantics></math></p>
+      <p>在非有限值（<code>NaN</code>/<code>Inf</code>）处保持上一状态不变；在有限收盘价
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>C</mi><mi>t</mi></msub><annotation encoding="application/x-tex">C_t</annotation></semantics></math>
+      处：</p>
+      <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mtext mathvariant="normal">EMA</mtext><mrow><mi>f</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>α</mi><mi>f</mi></msub><msub><mi>C</mi><mi>t</mi></msub><mo>+</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>α</mi><mi>f</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mtext mathvariant="normal">EMA</mtext><mrow><mi>f</mi><mo>,</mo><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">\text{EMA}_{f,t} = \alpha_f C_t + (1 - \alpha_f)\text{EMA}_{f,t-1}</annotation></semantics></math></p>
+      <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mtext mathvariant="normal">DIF</mtext><mi>t</mi></msub><mo>=</mo><mi>s</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">EMA</mtext><mrow><mi>f</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mtext mathvariant="normal">EMA</mtext><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><msub><mtext mathvariant="normal">HIST</mtext><mi>t</mi></msub><mo>=</mo><mi>h</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">DIF</mtext><mi>t</mi></msub><mo>−</mo><msub><mtext mathvariant="normal">DEA</mtext><mi>t</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{DIF}_t = s \cdot (\text{EMA}_{f,t} - \text{EMA}_{s,t}), \quad \text{HIST}_t = h \cdot (\text{DIF}_t - \text{DEA}_t)</annotation></semantics></math></p>
+      <h3 id="22-自适应数量级台阶量化decimal">2.2
+      自适应数量级台阶量化（<code>Decimal</code>）</h3>
+      <p>对于参考极值 <code>dif_ref</code>，量化单位为：</p>
+      <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext mathvariant="normal">unit</mtext><mo>=</mo><msup><mn>10</mn><mrow><mo stretchy="false" form="prefix">⌊</mo><msub><mrow><mi mathvariant="normal">log</mi><mo>&#8289;</mo></mrow><mn>10</mn></msub><mo stretchy="false" form="prefix">|</mo><mtext mathvariant="normal">dif_ref</mtext><mo stretchy="false" form="prefix">|</mo><mo stretchy="false" form="postfix">⌋</mo><mo>−</mo><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\text{unit} = 10^{\lfloor \log_{10} |\text{dif\_ref}| \rfloor - 1}</annotation></semantics></math></p>
+      <p>使用 <code>floor</code> 保证
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mtext mathvariant="normal">dif_ref</mtext><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|\text{dif\_ref}| &lt; 1</annotation></semantics></math>
+      时依然保留两位有效数字，再通过 <code>Decimal</code>
+      精确截断为整数台阶
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>。</p>
+      <h3 id="23-o1-闭式临界价反解solve_critical_prices">2.3
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math>
+      闭式临界价反解（<code>solve_critical_prices</code>）</h3>
+      <p>下一根 K 线收盘价
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+      与
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mtext mathvariant="normal">DIF</mtext><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">\text{DIF}_{t+1}</annotation></semantics></math>
+      满足严格线性关系：</p>
+      <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mtext mathvariant="normal">DIF</mtext><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>a</mi><mo>⋅</mo><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">\text{DIF}_{t+1}(x) = a \cdot x + b</annotation></semantics></math></p>
+      <p>其中：</p>
+      <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>a</mi><mo>=</mo><mi>s</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>α</mi><mi>f</mi></msub><mo>−</mo><msub><mi>α</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mspace width="1.0em"></mspace><mi>b</mi><mo>=</mo><mi>s</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>α</mi><mi>f</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mtext mathvariant="normal">EMA</mtext><mrow><mi>f</mi><mo>,</mo><mi>t</mi></mrow></msub><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>α</mi><mi>s</mi></msub><mo stretchy="false" form="postfix">)</mo><msub><mtext mathvariant="normal">EMA</mtext><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">a = s(\alpha_f - \alpha_s), \quad b = s\big((1 - \alpha_f)\text{EMA}_{f,t} - (1 - \alpha_s)\text{EMA}_{s,t}\big)</annotation></semantics></math></p>
+      <p>因此无需任何数值二分迭代，单次除法即可反解四类关键价格边界：</p>
+      <table>
+      <thead>
+      <tr>
+      <th>返回字段</th>
+      <th>方程</th>
+      <th>物理含义</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>x_form</code></td>
+      <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>q</mi><mtext mathvariant="normal">target</mtext></msub><mo>⋅</mo><mtext mathvariant="normal">unit</mtext><mo>−</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">(q_{\text{target}} \cdot \text{unit} - b) / a</annotation></semantics></math></td>
+      <td>量化台阶触发反转/形成的临界收盘价</td>
+      </tr>
+      <tr>
+      <td><code>x_raw</code></td>
+      <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">DIF</mtext><mi>t</mi></msub><mo>−</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">(\text{DIF}_t - b) / a</annotation></semantics></math></td>
+      <td>未量化连续 DIF 拐头临界价</td>
+      </tr>
+      <tr>
+      <td><code>x_cross</code></td>
+      <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mtext mathvariant="normal">DEA</mtext><mi>t</mi></msub><mo>−</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">(\text{DEA}_t - b) / a</annotation></semantics></math></td>
+      <td>下一根金叉/死叉临界收盘价</td>
+      </tr>
+      <tr>
+      <td><code>x_vanish</code></td>
+      <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mtext mathvariant="normal">dif_ref</mtext><mo>−</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>a</mi></mrow><annotation encoding="application/x-tex">(\text{dif\_ref} - b) / a</annotation></semantics></math></td>
+      <td>突破参考极值导致钝化/结构消失的临界价</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>当 <code>cfg.fast == cfg.slow</code> 时
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a = 0</annotation></semantics></math>，函数显式抛出
+      <code>ValueError</code> 防止除零。</p>
+      <h2 id="3-全-11-模块-api-详解">3. 全 11 模块 API 详解</h2>
+      <table>
+      <thead>
+      <tr>
+      <th>模块</th>
+      <th>主要类型与函数</th>
+      <th>说明</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>types.py</code></td>
+      <td><code>BarRecord</code>、<code>BarLike</code>、<code>StructureConfig</code>、<code>TrendZoneState</code>、<code>ChannelDirection</code>、<code>normalize_bar_records</code></td>
+      <td>支持 dict、dataclass 或任意属性对象归一化为不可变
+      <code>BarRecord</code></td>
+      </tr>
+      <tr>
+      <td><code>math_core.py</code></td>
+      <td><code>MacdState</code>、<code>SegmentSpan</code>、<code>CriticalPrices</code>、<code>compute_macd_series</code>、<code>compute_macd_records</code>、<code>find_cross_indices</code>、<code>quant_unit</code>、<code>quantize</code>、<code>build_cross_segments</code>、<code>eligible_segments</code>、<code>hist_confirmed</code>、<code>linear_coeff</code>、<code>solve_critical_prices</code></td>
+      <td>核心指标、段切分与闭式解算</td>
+      </tr>
+      <tr>
+      <td><code>exhaustion.py</code></td>
+      <td><code>calc_exhaustion_setup(bars, cfg, *, upto=None)</code></td>
+      <td>连续比较
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>C</mi><mi>t</mi></msub><annotation encoding="application/x-tex">C_t</annotation></semantics></math>
+      与
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>C</mi><mrow><mi>t</mi><mo>−</mo><mn>4</mn></mrow></msub><annotation encoding="application/x-tex">C_{t-4}</annotation></semantics></math>
+      计数至 <code>setup_target=9</code>，可选
+      <code>perfect_setup</code> 极值校验</td>
+      </tr>
+      <tr>
+      <td><code>channel.py</code></td>
+      <td><code>calc_dual_ema_channel</code>、<code>calc_sma_sigma_channel</code>、<code>classify_trend_zone</code></td>
+      <td>双 EMA（25/90）高低轨道与 SMA±kσ
+      波动通道，输出五档客观区态</td>
+      </tr>
+      <tr>
+      <td><code>structure_fsm.py</code></td>
+      <td><code>PHASE_MAP</code>、<code>STRUCTURE_STATES</code>、<code>TERMINAL_STATES</code>、<code>run_structure_fsm</code>、<code>analyze_quant_structure</code></td>
+      <td>7 态背离有限状态机；内置
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>N</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math>
+      前缀静态段预计算 + <code>bisect_right</code></td>
+      </tr>
+      <tr>
+      <td><code>fractal_geometry.py</code></td>
+      <td><code>Bar</code>、<code>Fractal</code>、<code>Bi</code>、<code>Segment</code>、<code>remove_include</code>、<code>find_fractals</code>、<code>build_bis</code>、<code>build_segments</code></td>
+      <td>包含处理、分型、笔、线段构建（<strong>展示层，<code>pit_safe=False</code></strong>）</td>
+      </tr>
+      <tr>
+      <td><code>center_pivots.py</code></td>
+      <td><code>Zhongshu</code>、<code>Bsp</code>、<code>FractalCenterResult</code>、<code>build_zhongshu</code>、<code>find_bsps</code>、<code>analyze_fractal_centers</code>、<code>analyze_from_bis</code>、<code>to_annotations</code></td>
+      <td>前三笔锁定 <code>[ZD, ZG]</code> 中枢与 1/2/3
+      类买卖点（<strong>展示层，<code>pit_safe=False</code></strong>），支持注入自定义
+      <code>divergence_fn</code></td>
+      </tr>
+      <tr>
+      <td><code>pit_audit.py</code></td>
+      <td><code>PitAuditResult</code>、<code>audit_prefix_invariance</code>、<code>scan_code_for_lookahead</code></td>
+      <td>动态前缀不变性验证与 AST 静态扫描（拦截
+      <code>shift(-n)</code>、<code>shift(periods=-n)</code>、<code>bfill</code>、<code>backfill</code>、<code>center=True</code>）</td>
+      </tr>
+      <tr>
+      <td><code>plugins.py</code></td>
+      <td><code>PLUGIN_ENTRY_POINT_GROUP</code>、<code>PluginRegistry</code>、<code>CapabilityGate</code>、<code>CapabilityLockedError</code>、<code>QStructPlugin</code></td>
+      <td>发现 <code>qstruct.plugins</code>
+      扩展点并默认关闭未授权高阶能力</td>
+      </tr>
+      <tr>
+      <td><code>mcp_server.py</code></td>
+      <td><code>main()</code>（<code>qstruct-mcp</code>）</td>
+      <td>零克隆 stdio JSON-RPC 2.0 MCP 服务（严格
+      RFC-8259，<code>allow_nan=False</code>）</td>
+      </tr>
+      <tr>
+      <td><code>cli.py</code></td>
+      <td><code>init_ai</code>、<code>run_benchmark</code>、<code>main()</code>（<code>qstruct</code>）</td>
+      <td>5 大 AI 宿主一键写入、MCP 自检与性能基准复现</td>
+      </tr>
+      </tbody>
+      </table>
+      <h2 id="4-7-态背离状态机转移规则">4. 7 态背离状态机转移规则</h2>
+      <table>
+      <thead>
+      <tr>
+      <th>内部状态</th>
+      <th>阶段映射 <code>PHASE_MAP</code></th>
+      <th>含义</th>
+      <th>是否终态</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>NONE</code></td>
+      <td><code>none</code></td>
+      <td>无激活钝化或结构</td>
+      <td>否</td>
+      </tr>
+      <tr>
+      <td><code>BLUNTING</code></td>
+      <td><code>dunhua</code></td>
+      <td>价格创新极值但 DIF 未跟随</td>
+      <td>否</td>
+      </tr>
+      <tr>
+      <td><code>BLUNTING_VANISHED</code></td>
+      <td><code>failed</code></td>
+      <td>钝化期间触及 <code>x_vanish</code> 或动能恢复</td>
+      <td>是</td>
+      </tr>
+      <tr>
+      <td><code>FORMING</code></td>
+      <td><code>forming</code></td>
+      <td>量化台阶反转初步形成（观察态）</td>
+      <td>否</td>
+      </tr>
+      <tr>
+      <td><code>CONFIRMED</code></td>
+      <td><code>formed</code></td>
+      <td>收盘且连续确认达成（<code>confirmed_last_bar=True</code>）</td>
+      <td>否</td>
+      </tr>
+      <tr>
+      <td><code>STRUCTURE_VANISHED</code></td>
+      <td><code>failed</code></td>
+      <td>形成后跌破/突破失效边界</td>
+      <td>是</td>
+      </tr>
+      <tr>
+      <td><code>EXPIRED_TTL</code></td>
+      <td><code>failed</code></td>
+      <td>超过 <code>ttl_bars</code> 有效期未兑现</td>
+      <td>是</td>
+      </tr>
+      </tbody>
+      </table>
+      <blockquote>
+      <p>当 <code>confirmed_last_bar=False</code>（盘中未收盘 K
+      线）时，状态机强制将末根相关事件标记为 <code>preview=True</code>
+      且 <code>triggered=False</code>，避免盘中闪烁造成伪回测信号。</p>
+      </blockquote>
+      <h2 id="5-mcp-服务5-个-byod-工具与-cli">5. MCP 服务（5 个 BYOD
+      工具）与 CLI</h2>
+      <h3 id="51-mcp-工具列表uvx---from-qstruct-coremcp-qstruct-mcp">5.1
+      MCP
+      工具列表（<code>uvx --from "qstruct-core[mcp]" qstruct-mcp</code>）</h3>
+      <table>
+      <thead>
+      <tr>
+      <th>工具名</th>
+      <th>核心功能</th>
+      <th>关键约束</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>qstruct_analyze_bars</code></td>
+      <td>一次调用输出背离结构事件、临界价与中枢预览</td>
+      <td><code>fractal_centers</code> 显式标记
+      <code>pit_safe=False</code></td>
+      </tr>
+      <tr>
+      <td><code>qstruct_calc_critical_prices</code></td>
+      <td>基于给定 EMA/DIF/DEA 闭式反解四类临界价</td>
+      <td><code>fast != slow</code></td>
+      </tr>
+      <tr>
+      <td><code>qstruct_calc_exhaustion_setup</code></td>
+      <td>运行因果九转 Setup-9 计数</td>
+      <td>纯因果无未来函数</td>
+      </tr>
+      <tr>
+      <td><code>qstruct_calc_trend_channel</code></td>
+      <td>计算双 EMA 趋势通道与客观区态</td>
+      <td>零投资建议标签</td>
+      </tr>
+      <tr>
+      <td><code>qstruct_audit_pit</code></td>
+      <td>对调用方结构函数或源码执行静态/动态 PIT 审计</td>
+      <td>截点数为 0 时拒绝假 PASS</td>
+      </tr>
+      </tbody>
+      </table>
+      <h3 id="52-cli-命令">5.2 CLI 命令</h3>
+      <div class="sourceCode" id="cb1"><pre
+      class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">qstruct</span> init-ai <span class="at">--client</span> claude <span class="at">--print-only</span>   <span class="co"># 支持 claude/agy/cursor/codex/zcode</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">qstruct</span> mcp-check                               <span class="co"># 自检全部 5 个 MCP 工具</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">qstruct-mcp</span> <span class="at">--check</span>                             <span class="co"># 直接校验 stdio 服务入口</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">qstruct</span> bench <span class="at">--bars</span> 2000                       <span class="co"># 复现本机性能基准</span></span></code></pre></div>
+      <h2 id="6-性能基准与复现">6. 性能基准与复现</h2>
+      <p>在 Python 3.11（macOS）下运行
+      <code>qstruct bench --bars 2000</code> 实测结果：</p>
+      <ul>
+      <li><strong>结构状态机（<code>analyze_quant_structure</code>）</strong>：<code>42.895 ms</code></li>
+      <li><strong>分型中枢几何（<code>analyze_fractal_centers</code>）</strong>：<code>24.206 ms</code></li>
+      <li><strong>联合总耗时</strong>：<code>67.101 ms</code></li>
+      <li><strong>运行时依赖与外发请求</strong>：<code>0</code> 依赖 /
+      <code>0</code> 网络请求</li>
+      </ul>
+      <h2 id="7-安装双许可与反馈">7. 安装、双许可与反馈</h2>
+      <div class="sourceCode" id="cb2"><pre
+      class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install qstruct-core</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="st">&quot;qstruct-core[dataframe]&quot;</span>   <span class="co"># 可选 numpy / pandas</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="st">&quot;qstruct-core[mcp]&quot;</span>         <span class="co"># 可选 fastmcp</span></span></code></pre></div>
+      <ul>
+      <li>开源许可：<code>AGPL-3.0-or-later</code>（个人研究与兼容开源项目永久免费）</li>
+      <li>商业豁免：<code>LicenseRef-Commercial</code>（闭源或托管 SaaS
+      免 AGPL §13 披露）</li>
+      <li>反馈、商业咨询与漏洞报告：统一走 GitHub（<a
+      href="https://github.com/lb1121/qstruct-core/issues">https://github.com/lb1121/qstruct-core/issues</a>
+      · <a
+      href="https://github.com/lb1121/qstruct-core/security/advisories/new">https://github.com/lb1121/qstruct-core/security/advisories/new</a>）。</li>
+      </ul>
+    </main>
+  </div>
+
+  <footer class="qp-footer">
+    <span>QPulse 开源量化体系 · 维护者 lb1121</span>
+    <span>纯计算与可视化工具，不构成任何投资建议 · 问题反馈：<a href="https://github.com/lb1121/qstruct-core/issues">GitHub Issues</a></span>
+  </footer>
+</body>
+</html>

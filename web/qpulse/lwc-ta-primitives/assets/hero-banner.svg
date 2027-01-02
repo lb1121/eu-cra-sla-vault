@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="QPulse lwc-ta-primitives hero banner">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#182640" stroke-width="0.9"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="320" rx="14" fill="#0B1220"/>
+  <rect width="1200" height="320" rx="14" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="318" rx="13" fill="none" stroke="#22324F" stroke-width="1.5"/>
+
+  <!-- Candlestick, Dual-EMA channel & fixed-bound center schematic -->
+  <g transform="translate(766,36)">
+    <rect x="0" y="0" width="386" height="248" rx="10" fill="#101A2E" stroke="#22324F" stroke-width="1.2"/>
+    <path d="M22 178 Q 120 126 206 136 T 362 72 L 362 114 Q 252 156 184 168 T 22 214 Z" fill="#38BDF8" fill-opacity="0.09"/>
+    <path d="M22 178 Q 120 126 206 136 T 362 72" fill="none" stroke="#38BDF8" stroke-width="1.5"/>
+    <path d="M22 214 Q 120 168 206 168 T 362 114" fill="none" stroke="#34D399" stroke-width="1.5"/>
+    <g stroke-width="2">
+      <line x1="46" y1="168" x2="46" y2="208" stroke="#F87171"/><rect x="40" y="178" width="12" height="20" rx="1.5" fill="#F87171"/>
+      <line x1="86" y1="150" x2="86" y2="194" stroke="#34D399"/><rect x="80" y="158" width="12" height="24" rx="1.5" fill="#34D399"/>
+      <line x1="126" y1="124" x2="126" y2="174" stroke="#34D399"/><rect x="120" y="132" width="12" height="28" rx="1.5" fill="#34D399"/>
+      <line x1="166" y1="116" x2="166" y2="158" stroke="#F87171"/><rect x="160" y="124" width="12" height="22" rx="1.5" fill="#F87171"/>
+      <line x1="206" y1="128" x2="206" y2="174" stroke="#F87171"/><rect x="200" y="138" width="12" height="24" rx="1.5" fill="#F87171"/>
+      <line x1="246" y1="108" x2="246" y2="154" stroke="#34D399"/><rect x="240" y="116" width="12" height="28" rx="1.5" fill="#34D399"/>
+      <line x1="286" y1="86" x2="286" y2="132" stroke="#34D399"/><rect x="280" y="94" width="12" height="26" rx="1.5" fill="#34D399"/>
+      <line x1="326" y1="70" x2="326" y2="114" stroke="#34D399"/><rect x="320" y="78" width="12" height="24" rx="1.5" fill="#34D399"/>
+    </g>
+    <rect x="136" y="106" width="124" height="60" rx="3" fill="#38BDF8" fill-opacity="0.08" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="5 3"/>
+    <polyline points="46,196 126,130 206,162 326,76" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="126" cy="130" r="4.5" fill="#0B1220" stroke="#38BDF8" stroke-width="2"/>
+    <circle cx="326" cy="76" r="4.5" fill="#0B1220" stroke="#34D399" stroke-width="2"/>
+    <text x="20" y="26" fill="#9AA8C2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600">O(LOG N) SNAP · VIEWPORT CULLING · HIDPI</text>
+  </g>
+
+  <g transform="translate(54,48)">
+    <g transform="scale(0.56)">
+      <rect x="2" y="2" width="60" height="60" rx="14" fill="#101A2E" stroke="#2D436B" stroke-width="2"/>
+      <circle cx="31" cy="31" r="15" fill="none" stroke="#F4F7FB" stroke-width="4.5"/>
+      <path d="M18 35H25L29.5 23L34.5 39L39 30H46" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M39 39L48 48" stroke="#34D399" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+    <text x="48" y="24" fill="#9AA8C2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600">QPULSE · GITHUB.COM/LB1121/LWC-TA-PRIMITIVES</text>
+
+    <text x="0" y="96" fill="#F4F7FB" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="42" font-weight="800" letter-spacing="-1.2">@qpulse/lwc-ta-primitives</text>
+    <text x="0" y="138" fill="#CBD5E1" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19">Framework-agnostic Lightweight Charts v5 primitives with viewport culling</text>
+    <text x="0" y="166" fill="#9AA8C2" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="19">for 100k+ bars, fractal centers, divergence pills, channels &amp; drawings.</text>
+
+    <g transform="translate(0,198)" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600">
+      <rect x="0" y="0" width="166" height="32" rx="6" fill="#101A2E" stroke="#22324F"/>
+      <text x="14" y="21" fill="#34D399">1.010 ms / 100k</text>
+      <rect x="178" y="0" width="142" height="32" rx="6" fill="#101A2E" stroke="#22324F"/>
+      <text x="192" y="21" fill="#38BDF8">22.15 KB gz</text>
+      <rect x="332" y="0" width="136" height="32" rx="6" fill="#101A2E" stroke="#22324F"/>
+      <text x="346" y="21" fill="#FBBF24">5 subpaths</text>
+      <rect x="480" y="0" width="136" height="32" rx="6" fill="#101A2E" stroke="#22324F"/>
+      <text x="494" y="21" fill="#E2E8F0">Apache-2.0</text>
+    </g>
+  </g>
+</svg>

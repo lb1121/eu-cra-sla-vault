@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" width="1120" height="420" role="img" aria-label="QPulse lwc-ta-primitives architecture diagram">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34D399"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="420" rx="12" fill="#0B1220"/>
+  <rect x="1" y="1" width="1118" height="418" rx="11" fill="none" stroke="#22324F" stroke-width="1.5"/>
+
+  <text x="32" y="38" fill="#F4F7FB" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="18" font-weight="700">QPulse @qpulse/lwc-ta-primitives — Package &amp; Canvas Pipeline</text>
+  <text x="32" y="58" fill="#9AA8C2" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">22.15 KB gz core · Zero Vue/Axios/ECharts in primitives · Optional Vue 3 adapter + stdio MCP/CLI</text>
+
+  <!-- Host & Vue 3 Adapter -->
+  <rect x="32" y="84" width="238" height="296" rx="10" fill="#101A2E" stroke="#283C5F" stroke-width="1.3"/>
+  <text x="50" y="112" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">HOST &amp; ADAPTER LAYER</text>
+  <rect x="48" y="132" width="206" height="72" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="62" y="156" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">Host Application</text>
+  <text x="62" y="177" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">Vanilla TS / Vue 3 / React</text>
+  <text x="62" y="194" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">lightweight-charts ^5.1.0</text>
+  <rect x="48" y="218" width="206" height="144" rx="6" fill="#0B1220" stroke="#1E3A5F"/>
+  <text x="62" y="242" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">@qpulse/lwc-ta-vue</text>
+  <text x="62" y="263" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">useKlineChart · StructureTooltip</text>
+  <text x="62" y="283" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">useDrawingController</text>
+  <text x="62" y="303" fill="#CBD5E1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">DrawingStorageAdapter</text>
+  <text x="62" y="323" fill="#CBD5E1" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">createMemory / LocalStorage</text>
+  <text x="62" y="346" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">2.54 KB gz (JS + CSS)</text>
+
+  <!-- Core Primitives -->
+  <rect x="310" y="84" width="510" height="296" rx="10" fill="#101A2E" stroke="#283C5F" stroke-width="1.3"/>
+  <text x="328" y="112" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">PURE CANVAS PRIMITIVES (@qpulse/lwc-ta-primitives · 22.15 KB GZ)</text>
+
+  <rect x="328" y="132" width="474" height="58" rx="6" fill="#0B1220" stroke="#1E3A5F"/>
+  <text x="342" y="155" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">/core (1.70 KB gz) — CoordinateHelper · cullByLogicalRange · ChartThemeTokens</text>
+  <text x="342" y="176" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">10k O(log N) lookups in 1.263 ms · Explicit theme injection · HiDPI pixelRatio scaling</text>
+
+  <rect x="328" y="204" width="230" height="76" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="342" y="228" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">/chanlun (4.30 KB gz)</text>
+  <text x="342" y="248" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">FractalCenterPrimitive</text>
+  <text x="342" y="266" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Fixed [ZD, ZG] + right guide</text>
+
+  <rect x="572" y="204" width="230" height="76" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="586" y="228" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">/structure (8.22 KB gz)</text>
+  <text x="586" y="248" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">QuantStructure + Divergence</text>
+  <text x="586" y="266" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">Non-colliding pills + tooltip</text>
+
+  <rect x="328" y="292" width="230" height="72" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="342" y="316" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">/channel (2.94 KB gz)</text>
+  <text x="342" y="336" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">DualEmaChannel + Setup-9</text>
+  <text x="342" y="352" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">ABOVE_BOTH .. BELOW_BOTH</text>
+
+  <rect x="572" y="292" width="230" height="72" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="586" y="316" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">/drawings (4.99 KB gz)</text>
+  <text x="586" y="336" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">InteractiveDrawingPrimitive</text>
+  <text x="586" y="352" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">10 tools · OHLC snap · hit test</text>
+
+  <!-- AI Tooling -->
+  <rect x="860" y="84" width="228" height="296" rx="10" fill="#101A2E" stroke="#283C5F" stroke-width="1.3"/>
+  <text x="878" y="112" fill="#FBBF24" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700">AI AGENT TOOLING</text>
+  <rect x="876" y="132" width="196" height="106" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="890" y="156" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">@qpulse/lwc-ta-mcp</text>
+  <text x="890" y="177" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">3 zero-dep stdio tools:</text>
+  <text x="890" y="196" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">list_primitives</text>
+  <text x="890" y="213" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">generate_integration</text>
+  <text x="890" y="230" fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">validate_payload</text>
+
+  <rect x="876" y="252" width="196" height="110" rx="6" fill="#0B1220" stroke="#22324F"/>
+  <text x="890" y="276" fill="#F4F7FB" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12.5" font-weight="700">@qpulse/lwc-ta-cli</text>
+  <text x="890" y="297" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">init-ai (5 hosts)</text>
+  <text x="890" y="317" fill="#9AA8C2" font-family="-apple-system,sans-serif" font-size="12">lwc-ta-integrate SKILL.md</text>
+  <text x="890" y="337" fill="#34D399" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">llms.txt · llms-full.txt</text>
+
+  <!-- Connectors -->
+  <line x1="270" y1="168" x2="308" y2="168" stroke="#38BDF8" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="270" y1="290" x2="308" y2="290" stroke="#34D399" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <line x1="820" y1="185" x2="858" y2="185" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="820" y1="308" x2="858" y2="308" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+</svg>

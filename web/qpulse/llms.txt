@@ -1,0 +1,7 @@
+# QPulse 开源量化体系
+
+- 总入口：<https://lb1121.github.io/qpulse/>
+- 完整技术手册（Pandoc）：<https://lb1121.github.io/qpulse/manual.html>
+- 计算内核：`qstruct-core`（<https://github.com/lb1121/qstruct-core>）
+- 图表原语：`@qpulse/lwc-ta-primitives`（<https://github.com/lb1121/lwc-ta-primitives>）
+- 反馈：<https://github.com/lb1121/qpulse/issues>

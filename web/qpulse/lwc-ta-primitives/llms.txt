@@ -1,0 +1,40 @@
+# QPulse / @qpulse/lwc-ta-primitives
+
+> Framework-agnostic Lightweight Charts v5 primitives with O(log N) viewport culling for fractal centers, quantized divergence structures, dual-EMA trend zones, exhaustion setups, and interactive drawings.
+
+- Repository: `https://github.com/lb1121/lwc-ta-primitives`
+- Docs: `https://lb1121.github.io/lwc-ta-primitives/`
+- License: `Apache-2.0`
+- Peer dependency: `lightweight-charts ^5.1.0`
+- Install: `npm install @qpulse/lwc-ta-primitives`
+- Vue 3 adapter: `npm install @qpulse/lwc-ta-vue`
+- Core bundle: `22.15 KB` gzipped across 5 subpaths (`< 25 KB` budget); 100k-bar frame median `1.010 ms/frame`
+
+## Subpath Exports
+
+- `@qpulse/lwc-ta-primitives/core` (`1.70 KB gz`) — `CoordinateHelper`, `cullByLogicalRange`, theme tokens
+- `@qpulse/lwc-ta-primitives/chanlun` (`4.30 KB gz`) — fractal centers, strokes, segments, pivot centers, turning points
+- `@qpulse/lwc-ta-primitives/structure` (`8.22 KB gz`) — quantized divergence overlays, label layout, tooltip rows
+- `@qpulse/lwc-ta-primitives/channel` (`2.94 KB gz`) — dual-EMA trend zones (`ABOVE_BOTH`..`BELOW_BOTH`), 9-bar exhaustion setup
+- `@qpulse/lwc-ta-primitives/drawings` (`4.99 KB gz`) — interactive drawing primitives & pure geometry helpers
+
+## Zero-Clone MCP Server (3 tools)
+
+```bash
+npx -y @qpulse/lwc-ta-mcp
+# or self-check:
+node packages/lwc-ta-mcp/bin/lwc-ta-mcp.mjs --check
+```
+
+Tools: `lwc_ta_list_primitives`, `lwc_ta_generate_integration`, `lwc_ta_validate_payload`.
+
+## One-Click AI Host Setup
+
+```bash
+npx @qpulse/lwc-ta-cli init-ai --client claude|agy|cursor|codex|zcode --print-only
+```
+
+## Skills & Disclaimers
+
+- Skill: `skills/lwc-ta-integrate/SKILL.md` · Full guide: `llms-full.txt`
+- Disclaimer: Visualization library only (`lb1121`); not investment advice or a position-sizing signal.
