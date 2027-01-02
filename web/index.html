@@ -142,42 +142,288 @@
     ]
   }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="./motion.js" defer></script>
 </head>
 <body>
+  <div class="scroll-progress-track" aria-hidden="true"><div class="scroll-progress-bar"></div></div>
+
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
+      <a href="./index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <strong>ShieldLab</strong>
         <span class="badge-eu">EU 2024/2847</span>
-        <strong>ShieldLab CRA SLA Vault</strong>
-      </div>
+      </a>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="./index.html">CRA SLA Vault</a>
+        <a href="./index.html" class="active">CRA SLA Vault</a>
         <a href="./cu-screen-shield.html">CU Screen Shield</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#sandbox">Live Sandbox</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
-        <a href="./refund.html">Refund Policy</a>
       </nav>
-      <div class="privacy-pill">Zero-Upload Browser Sandbox &bull; WebCrypto SHA-256</div>
+      <div class="privacy-pill"><span class="live-dot" aria-hidden="true"></span>Zero-Upload WebCrypto SHA-256</div>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <span class="freshness"><time datetime="2027-01-01">Updated January 1, 2027</time> &bull; Apache-2.0 Open-Core</span>
-      <h1>Turn a Shipped CycloneDX SBOM into a Sealed ENISA SRP Early-Warning Dossier in 60 Seconds</h1>
-      <p class="lead">
-        EU CRA Article 14 rules took effect on <strong>11 September 2026</strong>.
-        The official ENISA Single Reporting Platform (SRP) does not currently expose a public automated submission API.
-        ShieldLab gives your team a fast local clock. It covers all <strong>27 EU CSIRTs</strong> and builds sealed draft packets.
-      </p>
-      <p class="lead">
-        Our CLI and GitHub Action are free under <strong>Apache-2.0</strong>. No license key is needed.
-        See the <a href="https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act" rel="noopener">EU Cyber Resilience Act overview</a>
-        and the <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a>.
-      </p>
+      <div class="hero-split">
+        <div>
+          <span class="freshness"><time datetime="2027-01-01">Updated January 1, 2027</time> &bull; Apache-2.0 Open-Core</span>
+          <h1>Turn a Shipped CycloneDX SBOM into a <span class="hero-highlight">Sealed ENISA SRP Dossier</span> in 60 Seconds</h1>
+          <p class="lead">
+            EU CRA Article 14 rules took effect on <strong>11 September 2026</strong>, and the official ENISA Single Reporting Platform (SRP) has no public automated API.
+            ShieldLab maps all <strong>27 EU CSIRTs</strong>, tracks your 24h / 72h / 14d legal clocks, and seals evidence locally in your browser.
+          </p>
+          <p class="lead">
+            Free Apache-2.0 CLI &amp; GitHub Action with zero license key. Grounded in the
+            <a href="https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act" rel="noopener">EU Cyber Resilience Act</a>
+            and live <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA KEV catalog</a>.
+          </p>
+          <div class="hero-actions">
+            <a href="#sandbox" class="btn-primary">Try Zero-Upload Sandbox</a>
+            <a href="#pricing" class="btn-secondary">Compare Plans ($0 &ndash; $69)</a>
+            <a href="./cu-screen-shield.html" class="btn-secondary">Explore CU Screen Shield</a>
+          </div>
+          <div class="hero-proof-strip">
+            <div class="proof-stat"><strong>0 bytes</strong><span>SBOM IP uploaded</span></div>
+            <div class="proof-stat"><strong>27 / 27</strong><span>EU Member State CSIRTs</span></div>
+            <div class="proof-stat"><strong>24h / 72h / 14d</strong><span>Art. 14 UTC clocks</span></div>
+          </div>
+        </div>
+
+        <div class="hero-stage" aria-label="Live CRA SLA Vault pipeline preview">
+          <div class="stage-chrome">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="stage-title">shieldlab-cra-vault &mdash; local-seal.sh</span>
+            <span class="stage-badge">ZERO UPLOAD</span>
+          </div>
+          <div class="stage-body">
+            <div class="pipeline-steps">
+              <div class="pipe-node">
+                <span class="step-tag">01 INPUT</span>
+                <strong>CycloneDX 1.6</strong>
+                <span>Firmware SBOM parsed in tab</span>
+              </div>
+              <div class="pipe-node active">
+                <span class="step-tag">02 SEAL</span>
+                <strong>WebCrypto SHA-256</strong>
+                <span>Tamper-evident hash chain</span>
+              </div>
+              <div class="pipe-node">
+                <span class="step-tag">03 ROUTE</span>
+                <strong>27 EU CSIRTs</strong>
+                <span>ENISA SRP + Advisory .md</span>
+              </div>
+            </div>
+            <div class="stage-terminal">
+              <div><span class="t-dim">$</span> <span class="t-accent">cra-sla-vault seal</span> --sbom firmware-v2.4.cdx.json --csirt DE</div>
+              <div><span class="t-ok">&#10003;</span> Matched <span class="t-warn">2 active CISA KEV CVEs</span> in 14ms (offline index)</div>
+              <div><span class="t-ok">&#10003;</span> Early Warning SLA: <span class="t-accent">23h 59m remaining</span> &rarr; CERT-Bund / BSI</div>
+              <div><span class="t-ok">&#10003;</span> Evidence Tip: <span class="t-dim">sha256:9f84c2e1b0a7...4d2c</span></div>
+            </div>
+            <div class="stage-metrics-row">
+              <div class="mini-metric"><span>KEV Match Speed</span><strong>148x</strong></div>
+              <div class="mini-metric"><span>Audit Guarantee</span><strong>14-Day Refund</strong></div>
+              <div class="mini-metric"><span>Settlement</span><strong>Creem + x402</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="workspace-grid" aria-label="Zero-upload SBOM workspace">
+    <section class="story-section" id="how-it-works" data-story-root>
+      <div class="section-header">
+        <span class="section-eyebrow">SCROLL TO EXPLORE WORKFLOW</span>
+        <h2>From Raw Firmware SBOM to Sealed ENISA Filing in Three Steps</h2>
+        <p class="hint">Built for embedded, IoT, and SaaS teams shipping into the European Union. Scroll or click any step to inspect the output stage.</p>
+      </div>
+      <div class="story-grid">
+        <div class="story-chapters">
+          <div class="story-step is-active" data-story-step="0" tabindex="0" role="button">
+            <span class="story-step-num">CHAPTER 01</span>
+            <h3>Zero-Upload Local SHA-256 Sealing</h3>
+            <p>Drop a CycloneDX 1.5/1.6 JSON file directly into your browser tab or run the Apache-2.0 CLI in CI. WebCrypto seals your awareness timestamp and SBOM digest locally&mdash;proprietary component lists never leave your device.</p>
+          </div>
+          <div class="story-step" data-story-step="1" tabindex="0" role="button">
+            <span class="story-step-num">CHAPTER 02</span>
+            <h3>Instant 27-Nation EU CSIRT Auto-Routing</h3>
+            <p>Select your coordinator Member State and ShieldLab pre-fills the exact national CSIRT authority (BSI, ANSSI, NCSC-NL, ACN, INCIBE, and 22 more) alongside locked 24h Early Warning, 72h Notice, and 14d Final Report deadlines.</p>
+          </div>
+          <div class="story-step" data-story-step="2" tabindex="0" role="button">
+            <span class="story-step-num">CHAPTER 03</span>
+            <h3>Continuous KEV Delta Watch &amp; One-Click Export</h3>
+            <p>Upgrade to Hosted Vault for daily Cloudflare D1 delta monitoring on historical releases, 6-hour pre-breach webhook alerts, and ready-to-paste ENISA SRP Markdown, Customer Security Advisories, and Sealed Audit JSON.</p>
+          </div>
+        </div>
+
+        <div class="story-sticky-col">
+          <div class="story-viewport" aria-live="polite">
+            <div class="story-frame is-active" data-story-frame="0">
+              <div class="frame-top">
+                <span class="frame-label">01 / CLIENT-SIDE WEBCRYPTO SEAL</span>
+                <span class="frame-pill ok">LOCAL ONLY</span>
+              </div>
+              <div class="frame-visual">
+                <div class="stage-terminal">
+                  <div><span class="t-dim">// Zero-upload browser WebCrypto SHA-256 ledger</span></div>
+                  <div>&#123;</div>
+                  <div>&nbsp;&nbsp;<span class="t-accent">"manufacturer"</span>: "Acme Embedded Systems GmbH",</div>
+                  <div>&nbsp;&nbsp;<span class="t-accent">"awareness_utc"</span>: "2026-12-31T02:00:00Z",</div>
+                  <div>&nbsp;&nbsp;<span class="t-accent">"sbom_bytes_uploaded"</span>: <span class="t-ok">0</span>,</div>
+                  <div>&nbsp;&nbsp;<span class="t-accent">"evidence_sha256"</span>: <span class="t-ok">"e3b0c44298fc1c149afbf4c8996fb924"</span></div>
+                  <div>&#125;</div>
+                </div>
+              </div>
+              <div class="frame-foot">
+                <span>Firmware IP stays 100% air-gapped</span>
+                <span>WebCrypto SubtleCrypto</span>
+              </div>
+            </div>
+
+            <div class="story-frame" data-story-frame="1">
+              <div class="frame-top">
+                <span class="frame-label">02 / EU 27 CSIRT ROUTING MATRIX</span>
+                <span class="frame-pill">ART. 14 SLA</span>
+              </div>
+              <div class="frame-visual">
+                <div class="csirt-matrix">
+                  <div class="csirt-chip"><strong>DE</strong>CERT-Bund / BSI</div>
+                  <div class="csirt-chip"><strong>FR</strong>CERT-FR / ANSSI</div>
+                  <div class="csirt-chip"><strong>NL</strong>NCSC-NL</div>
+                  <div class="csirt-chip"><strong>IT</strong>CSIRT Italia / ACN</div>
+                  <div class="csirt-chip"><strong>ES</strong>INCIBE-CERT</div>
+                  <div class="csirt-chip"><strong>SE</strong>CERT-SE</div>
+                  <div class="csirt-chip"><strong>PL</strong>CERT Polska</div>
+                  <div class="csirt-chip"><strong>IE</strong>CSIRT-IE</div>
+                  <div class="csirt-chip"><strong>+19</strong>All 27 EU States</div>
+                </div>
+                <div class="stage-metrics-row">
+                  <div class="mini-metric"><span>Art. 14(2)(a)</span><strong>24h Warning</strong></div>
+                  <div class="mini-metric"><span>Art. 14(2)(b)</span><strong>72h Notice</strong></div>
+                  <div class="mini-metric"><span>Art. 14(2)(c)</span><strong>14d Report</strong></div>
+                </div>
+              </div>
+              <div class="frame-foot">
+                <span>UTC deadline lock prevents late-filing fines</span>
+                <span>EU 2024/2847</span>
+              </div>
+            </div>
+
+            <div class="story-frame" data-story-frame="2">
+              <div class="frame-top">
+                <span class="frame-label">03 / CONTINUOUS D1 KEV WATCH</span>
+                <span class="frame-pill warn">AUTO ALERT</span>
+              </div>
+              <div class="frame-visual">
+                <div class="stage-terminal">
+                  <div><span class="t-dim">[08:00 UTC]</span> Polling live CISA KEV catalog...</div>
+                  <div><span class="t-warn">[ALERT]</span> New KEV CVE matched archived release <span class="t-accent">v2.4.1</span></div>
+                  <div><span class="t-ok">[WEBHOOK]</span> 6-hour pre-breach reminder dispatched to PSIRT</div>
+                  <div><span class="t-ok">[EXPORT]</span> Generated ENISA_SRP.md + Customer_Advisory.md</div>
+                </div>
+              </div>
+              <div class="frame-foot">
+                <span>Daily automated watch on shipped firmware</span>
+                <span>Cloudflare D1 Edge</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bento-section" aria-labelledby="bento-heading" data-reveal>
+      <div class="section-header">
+        <span class="section-eyebrow">BUILT FOR SHIPPING TEAMS</span>
+        <h2 id="bento-heading">Everything You Need for CRA Article 14&mdash;Zero GRC Bloat</h2>
+      </div>
+      <div class="bento-grid">
+        <article class="bento-card bento-anchor">
+          <div>
+            <div class="bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            </div>
+            <h3 style="margin-top:14px;">Drop-In Apache-2.0 CLI &amp; GitHub Action</h3>
+            <p style="margin-top:6px;">Run deterministic KEV checks on every release tag with zero vendor lock-in and zero license key required.</p>
+          </div>
+          <div class="stage-terminal">
+            <div><span class="t-dim">- uses:</span> <span class="t-accent">lb1121/eu-cra-sla-vault@v0.2.0</span></div>
+            <div>&nbsp;&nbsp;<span class="t-dim">with:</span></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;sbom-path: <span class="t-ok">dist/bom.cdx.json</span></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;csirt-country: <span class="t-ok">DE</span></div>
+          </div>
+        </article>
+
+        <article class="bento-card bento-wide1">
+          <div class="bento-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h3>Zero-Upload Privacy by Construction</h3>
+            <p>All SBOM parsing, CISA KEV matching, and SHA-256 evidence hashing execute locally inside your browser tab.</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-sq1">
+          <div class="bento-stat">27<span> EU</span></div>
+          <div>
+            <h3>All National CSIRTs</h3>
+            <p>Pre-mapped legal endpoints from Austria to Sweden.</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-sq2">
+          <div class="bento-stat">148<span>x</span></div>
+          <div>
+            <h3>Pre-Indexed KEV</h3>
+            <p>Sub-20ms SBOM vulnerability diffing across releases.</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-wide2">
+          <div class="bento-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div>
+            <h3>Human MoR + Autonomous x402 USDC</h3>
+            <p>Pay via Creem.io (card/VAT invoice) with Waffo warm standby, or settle programmatically via HTTP 402 USDC on Base &amp; Polygon.</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-sq3">
+          <div class="bento-stat">3<span> Formats</span></div>
+          <div>
+            <h3>Audit-Ready Packets</h3>
+            <p>ENISA SRP .md, Customer Advisory, and Sealed JSON.</p>
+          </div>
+        </article>
+
+        <article class="bento-card bento-sq4">
+          <div class="bento-stat">14<span> Days</span></div>
+          <div>
+            <h3>No-Risk Refund</h3>
+            <p>Unconditional full refund &amp; one-click cancellation.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block" id="sandbox" data-reveal>
+      <div class="section-header">
+        <span class="section-eyebrow">INTERACTIVE ZERO-UPLOAD TOOL</span>
+        <h2>Run Your Live CRA Article 14 Assessment Right Now</h2>
+        <p class="hint">Everything below runs 100% locally in this browser tab via WebCrypto. Test with the built-in sample or drop your own CycloneDX JSON.</p>
+      </div>
+      <section class="workspace-grid" aria-label="Zero-upload SBOM workspace">
       <div class="card">
         <h2>1. Zero-Upload SBOM &amp; Incident Input</h2>
         <p class="hint">Your file stays inside this browser tab. Load a sample, paste JSON, or pick a local CycloneDX file.</p>
@@ -276,8 +522,9 @@
         <pre id="dossier-output" class="dossier-pre"></pre>
       </div>
     </section>
+    </section>
 
-    <section class="section-block" aria-labelledby="compare-heading">
+    <section class="section-block" aria-labelledby="compare-heading" data-reveal>
       <h2 id="compare-heading">How does ShieldLab compare to CI scanners and GRC suites?</h2>
       <p class="hint">Pick the lightest setup that matches your EU ship volume. Start free with Apache-2.0 tools and add hosted vault storage when you ship multiple builds.</p>
       <div class="table-wrap">
@@ -332,7 +579,7 @@
       </div>
     </section>
 
-    <section class="pricing-section" id="pricing">
+    <section class="pricing-section" id="pricing" data-reveal>
       <h2>Simple Open-Core Pricing for EU Software Teams</h2>
       <p class="hint">
         Our CLI and GitHub Action stay free under Apache-2.0. Paid plans use Creem.io as our primary rail and Waffo Pancake as backup. Tax invoices are included.
@@ -375,6 +622,7 @@
         </article>
       </div>
 
+      <div class="trust-strip"><span><strong>Creem.io Primary MoR</strong> &bull; Instant VAT Invoice &bull; <strong>14-Day Unconditional Refund</strong> &bull; Cancel Anytime</span><span><strong>x402 USDC</strong> Base &amp; Polygon Ready</span></div>
       <div class="compliance-box" id="refund-policy">
         <strong>Buyer Protection Guarantee:</strong>
         Every paid plan includes a <strong>14-day unconditional full refund guarantee</strong> from first purchase
@@ -383,7 +631,7 @@
       </div>
     </section>
 
-    <article class="section-block" id="faq">
+    <article class="section-block" id="faq" data-reveal>
       <h2>Frequently Asked Questions About EU CRA Article 14</h2>
       <div class="faq-grid">
         <div class="faq-item">
@@ -409,7 +657,7 @@
       </div>
     </article>
 
-    <section class="section-block" id="oss-ecosystem" aria-labelledby="oss-heading">
+    <section class="section-block" id="oss-ecosystem" aria-labelledby="oss-heading" data-reveal>
       <h2 id="oss-heading">ShieldLab OSS Suite — Open-Source Ecosystem</h2>
       <p class="hint">
         Deterministic, zero-telemetry developer tools maintained openly on
@@ -481,3 +729,4 @@
   <script src="./app.js"></script>
 </body>
 </html>
+

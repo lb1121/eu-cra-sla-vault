@@ -137,43 +137,192 @@
     ]
   }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="./motion.js" defer></script>
 </head>
 <body>
+  <div class="scroll-progress-track" aria-hidden="true"><div class="scroll-progress-bar"></div></div>
+
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="brand">
-        <span class="badge-rust">0.141ms RUST</span>
-        <strong>CU Screen Shield</strong>
-      </div>
+      <a href="./index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <strong>ShieldLab</strong>
+        <span class="badge-eu">RUST &bull; MIT CORE</span>
+      </a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="./index.html">CRA SLA Vault</a>
-        <a href="./cu-screen-shield.html">CU Screen Shield</a>
+        <a href="./cu-screen-shield.html" class="active">CU Screen Shield</a>
+        <a href="#how-it-works">How It Works</a>
         <a href="#quickstart">Quickstart</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <div class="privacy-pill">Zero Telemetry &bull; Offline Ed25519 Receipts</div>
+      <div class="privacy-pill"><span class="live-dot" aria-hidden="true"></span>0.093ms p50 &bull; 1.16 MiB Binary</div>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <span class="freshness"><time datetime="2027-01-01">Updated January 1, 2027</time> &bull; MIT Core + Pro Packs</span>
-      <h1>Sub-1ms Rust Privacy Firewall for Computer-Use AI Agents and MCP Desktop Servers</h1>
-      <p class="lead">
-        Desktop AI agents read screenshots, inspect Accessibility trees, and click live buttons.
-        <strong>CU Screen Shield</strong> puts a single Rust binary in front of your MCP server.
-        It runs in <strong>0.141ms p95</strong> on 1080p frames with zero cloud calls and zero telemetry.
-      </p>
-      <p class="lead">
-        Four local guards run on every frame and tool call: in-place BGRA window masking, AX-tree secret scrubbing,
-        Retina 2x click blocking, and offline Ed25519 signed audit receipts.
-        Browse the source at <a href="https://github.com/lb1121/cu-screen-shield" rel="noopener">CU Screen Shield on GitHub</a>
-        or pair it with <a href="./index.html">EU CRA Article 14 SLA Vault</a>.
-      </p>
+      <div class="hero-split">
+        <div>
+          <span class="freshness"><time datetime="2027-01-01">v0.2.0 Released</time> &bull; MIT Open-Source Core</span>
+          <h1>Sub-1ms <span class="hero-highlight">Rust Privacy Firewall</span> for Computer-Use AI Agents &amp; MCP Servers</h1>
+          <p class="lead">
+            Mask API keys, banking windows, and PII in <strong>0.093ms</strong> before screenshots ever leave your Mac or reach a cloud vision model.
+            Drop one <code>wrap-mcp</code> command in front of Claude, OpenClaw, or any desktop agent to block destructive clicks locally.
+          </p>
+          <div class="hero-actions">
+            <a href="#quickstart" class="btn-primary">Run wrap-mcp Quickstart</a>
+            <a href="#pricing" class="btn-secondary">Compare Free MIT &amp; Pro Packs</a>
+            <a href="https://github.com/lb1121/cu-screen-shield" class="btn-secondary" rel="noopener">GitHub Repo</a>
+          </div>
+          <div class="hero-proof-strip">
+            <div class="proof-stat"><strong>0.093 ms</strong><span>1080p BGRA redaction p50</span></div>
+            <div class="proof-stat"><strong>1.16 MiB</strong><span>Zero-runtime Rust binary</span></div>
+            <div class="proof-stat"><strong>0 bytes</strong><span>Telemetry or cloud calls</span></div>
+          </div>
+        </div>
+
+        <div class="hero-stage" aria-label="CU Screen Shield interception preview">
+          <div class="stage-chrome">
+            <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="stage-title">cu-screen-shield &mdash; wrap-mcp</span>
+            <span class="stage-badge">ARMED &bull; 0.093ms</span>
+          </div>
+          <div class="stage-body">
+            <div class="pipeline-steps">
+              <div class="pipe-node">
+                <span class="step-tag">01 CAPTURE</span>
+                <strong>BGRA + AX-Tree</strong>
+                <span>1080p / Retina 2x frame</span>
+              </div>
+              <div class="pipe-node active">
+                <span class="step-tag">02 REDACT</span>
+                <strong>Rust Zero-Copy</strong>
+                <span>Masks 1Password, .env, PII</span>
+              </div>
+              <div class="pipe-node">
+                <span class="step-tag">03 GUARD</span>
+                <strong>Click Firewall</strong>
+                <span>Blocks rm / Wire / Delete</span>
+              </div>
+            </div>
+            <div class="stage-terminal">
+              <div><span class="t-dim">$</span> <span class="t-accent">cu-screen-shield wrap-mcp</span> --policy hipaa-soc2 -- npx @mcp/desktop</div>
+              <div><span class="t-ok">[REDACT]</span> Masked 3 sensitive regions (1Password, .env) in <span class="t-ok">0.093ms</span></div>
+              <div><span class="t-warn">[BLOCK]</span> Denied click (842, 610) &rarr; "Confirm Wire Transfer"</div>
+              <div><span class="t-ok">[AUDIT]</span> Signed offline Ed25519 receipt #4092</div>
+            </div>
+            <div class="stage-metrics-row">
+              <div class="mini-metric"><span>p95 Latency</span><strong>0.141 ms</strong></div>
+              <div class="mini-metric"><span>Core License</span><strong>MIT Free</strong></div>
+              <div class="mini-metric"><span>Pro Pack</span><strong>$39 Once</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="section-block" id="quickstart">
+    <section class="story-section" id="how-it-works" data-story-root>
+      <div class="section-header">
+        <span class="section-eyebrow">SCROLL TO EXPLORE ARCHITECTURE</span>
+        <h2>Three Layers of Local Defense at Native Rust Speed</h2>
+        <p class="hint">Zero Python overhead, zero cloud proxy latency, and zero screenshots leaked to third-party APIs.</p>
+      </div>
+      <div class="story-grid">
+        <div class="story-chapters">
+          <div class="story-step is-active" data-story-step="0" tabindex="0" role="button">
+            <span class="story-step-num">CHAPTER 01</span>
+            <h3>0.093ms In-Memory BGRA Frame Redaction</h3>
+            <p>Operates directly on raw screen buffers before PNG encoding. Password managers, terminal secrets, and sensitive windows are painted out in under a tenth of a millisecond.</p>
+          </div>
+          <div class="story-step" data-story-step="1" tabindex="0" role="button">
+            <span class="story-step-num">CHAPTER 02</span>
+            <h3>Bidirectional MCP Proxy &amp; Click Firewall</h3>
+            <p>Wraps any stdio MCP desktop server with one CLI prefix. Normalizes Retina 2x coordinates and blocks prompt-injected clicks targeting destructive buttons or restricted apps.</p>
+          </div>
+          <div class="story-step" data-story-step="2" tabindex="0" role="button">
+            <span class="story-step-num">CHAPTER 03</span>
+            <h3>Offline Ed25519 Enterprise Policy Packs</h3>
+            <p>Free MIT core covers everyday safety forever. Optional Pro and Team packs unlock pre-tuned HIPAA, SOC2, and EU AI Act rulebooks verified offline with Ed25519 signatures&mdash;zero phone-home.</p>
+          </div>
+        </div>
+
+        <div class="story-sticky-col">
+          <div class="story-viewport" aria-live="polite">
+            <div class="story-frame is-active" data-story-frame="0">
+              <div class="frame-top">
+                <span class="frame-label">01 / RUST BGRA BUFFER SCRUBBER</span>
+                <span class="frame-pill ok">0.093ms p50</span>
+              </div>
+              <div class="frame-visual">
+                <div class="stage-terminal">
+                  <div><span class="t-dim">Frame:</span> 1920x1080 BGRA8 (8.29 MB)</div>
+                  <div><span class="t-accent">Window Match:</span> 1Password, Keychain, Chrome Incognito</div>
+                  <div><span class="t-ok">Redacted Rects:</span> [42,118,640,420], [1180,22,700,190]</div>
+                  <div><span class="t-ok">Elapsed:</span> 93 microseconds (zero heap alloc)</div>
+                </div>
+              </div>
+              <div class="frame-foot">
+                <span>Faster than a single 120Hz display refresh</span>
+                <span>Rust 1.16 MiB</span>
+              </div>
+            </div>
+
+            <div class="story-frame" data-story-frame="1">
+              <div class="frame-top">
+                <span class="frame-label">02 / BIDIRECTIONAL MCP FIREWALL</span>
+                <span class="frame-pill warn">CLICK GUARD</span>
+              </div>
+              <div class="frame-visual">
+                <div class="stage-terminal">
+                  <div><span class="t-dim">&rarr; Agent tool call:</span> mouse_click(x=842, y=610)</div>
+                  <div><span class="t-accent">&rarr; Retina 2x map:</span> Banking App / "Send Payment"</div>
+                  <div><span class="t-warn">&times; Policy Verdict:</span> BLOCKED (rule: financial-confirm)</div>
+                  <div><span class="t-ok">&larr; Returned safe JSON-RPC error to agent</span></div>
+                </div>
+              </div>
+              <div class="frame-foot">
+                <span>Stops hidden-DOM prompt injection cold</span>
+                <span>stdio MCP Proxy</span>
+              </div>
+            </div>
+
+            <div class="story-frame" data-story-frame="2">
+              <div class="frame-top">
+                <span class="frame-label">03 / AIR-GAPPED ED25519 PACKS</span>
+                <span class="frame-pill">ZERO TELEMETRY</span>
+              </div>
+              <div class="frame-visual">
+                <div class="csirt-matrix">
+                  <div class="csirt-chip"><strong>HIPAA</strong>PHI Window Rules</div>
+                  <div class="csirt-chip"><strong>SOC2</strong>Secret &amp; Vault Scrub</div>
+                  <div class="csirt-chip"><strong>EU AI</strong>Audit Receipt JSON</div>
+                </div>
+                <div class="stage-metrics-row">
+                  <div class="mini-metric"><span>License Check</span><strong>Offline Ed25519</strong></div>
+                  <div class="mini-metric"><span>Cloud Calls</span><strong>0 / never</strong></div>
+                  <div class="mini-metric"><span>Refund Policy</span><strong>14-Day Full</strong></div>
+                </div>
+              </div>
+              <div class="frame-foot">
+                <span>Works in air-gapped enterprise environments</span>
+                <span>Creem + x402 USDC</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" id="quickstart" data-reveal>
       <h2>One-Command <code>wrap-mcp</code> Quickstart</h2>
       <p class="hint">Works with Claude Desktop, Cursor, Antigravity, and OpenClaw MCP configs. The MIT core needs zero signup and zero license key.</p>
       <p class="lead">
@@ -193,7 +342,7 @@ cargo run --release -- bench --frames 50
 cargo run --release -- wrap-mcp --config mcp_config.json --out mcp_config.shielded.json</pre>
     </section>
 
-    <section class="section-block" aria-labelledby="benchmark-heading">
+    <section class="section-block" aria-labelledby="benchmark-heading" data-reveal>
       <h2 id="benchmark-heading">How does CU Screen Shield compare to other agent guards?</h2>
       <p class="hint">Compare speed, secret coverage, and click safety before you wire an AI agent to a real laptop.</p>
       <div class="table-wrap">
@@ -255,7 +404,7 @@ cargo run --release -- wrap-mcp --config mcp_config.json --out mcp_config.shield
       </div>
     </section>
 
-    <section class="pricing-section" id="pricing">
+    <section class="pricing-section" id="pricing" data-reveal>
       <h2>100% Free MIT Core &amp; Optional Enterprise Policy Packs</h2>
       <p class="hint">
         Paid packs unlock offline via Ed25519 tokens (<code>cuss1.*</code>). Billing uses Creem.io (primary) or Waffo Pancake (failover), plus x402 USDC for AI agents.
@@ -306,7 +455,7 @@ cargo run --release -- wrap-mcp --config mcp_config.json --out mcp_config.shield
       </div>
     </section>
 
-    <article class="section-block" id="faq">
+    <article class="section-block" id="faq" data-reveal>
       <h2>Frequently Asked Questions About CU Screen Shield</h2>
       <div class="faq-grid">
         <div class="faq-item">
@@ -332,7 +481,7 @@ cargo run --release -- wrap-mcp --config mcp_config.json --out mcp_config.shield
       </div>
     </article>
 
-    <section class="section-block" id="oss-ecosystem" aria-labelledby="oss-heading">
+    <section class="section-block" id="oss-ecosystem" aria-labelledby="oss-heading" data-reveal>
       <h2 id="oss-heading">ShieldLab OSS Suite — Open-Source Ecosystem</h2>
       <p class="hint">
         Pair CU Screen Shield with our deterministic compliance, skill auditing, and browser benchmark tools on
@@ -404,3 +553,4 @@ cargo run --release -- wrap-mcp --config mcp_config.json --out mcp_config.shield
   <script src="./app.js"></script>
 </body>
 </html>
+
