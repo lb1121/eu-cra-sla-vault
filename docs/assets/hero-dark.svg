@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="hero-dark-title hero-dark-desc">
+  <title id="hero-dark-title">EU CRA Article 14 SLA Vault — Dark Banner</title>
+  <desc id="hero-dark-desc">Precision engineering ledger banner for cra-sla-vault: CycloneDX 1.5/1.6 SBOM to CISA KEV matching, tamper-evident SHA-256 24h/72h/14d SLA clocks, and 27 EU Member State CSIRT ENISA SRP dossier builder.</desc>
+  <rect width="1200" height="320" fill="#0B0F17"/>
+  <!-- Decorative ledger grid -->
+  <g stroke="#1E293B" stroke-width="1">
+    <line x1="0" y1="64" x2="1200" y2="64"/>
+    <line x1="0" y1="256" x2="1200" y2="256"/>
+    <line x1="64" y1="0" x2="64" y2="320"/>
+    <line x1="760" y1="0" x2="760" y2="320"/>
+    <line x1="1136" y1="0" x2="1136" y2="320"/>
+  </g>
+  <!-- Top precision accent rule -->
+  <rect x="64" y="38" width="56" height="3" fill="#60A5FA"/>
+  <text x="134" y="44" fill="#94A3B8" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="13" font-weight="600" letter-spacing="1.4">REGULATION (EU) 2024/2847 · ARTICLE 14</text>
+
+  <!-- Left column: identity & headline -->
+  <text x="64" y="122" fill="#F1F5F9" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="52" font-weight="700" letter-spacing="-1">cra-sla-vault</text>
+  <text x="64" y="166" fill="#CBD5E1" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="20" font-weight="400">CycloneDX-to-KEV gates, SHA-256 SLA clocks, and</text>
+  <text x="64" y="194" fill="#CBD5E1" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="20" font-weight="400">ENISA SRP dossiers mapped to all 27 EU CSIRTs.</text>
+
+  <!-- Compact metadata pills -->
+  <g font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="13" font-weight="600">
+    <rect x="64" y="218" width="124" height="28" rx="4" fill="#111827" stroke="#64748B" stroke-width="1"/>
+    <text x="126" y="236" text-anchor="middle" fill="#34D399">APACHE-2.0</text>
+    <rect x="200" y="218" width="152" height="28" rx="4" fill="#111827" stroke="#64748B" stroke-width="1"/>
+    <text x="276" y="236" text-anchor="middle" fill="#60A5FA">0 RUNTIME DEPS</text>
+    <rect x="364" y="218" width="144" height="28" rx="4" fill="#111827" stroke="#64748B" stroke-width="1"/>
+    <text x="436" y="236" text-anchor="middle" fill="#F1F5F9">27 EU CSIRTs</text>
+    <rect x="520" y="218" width="144" height="28" rx="4" fill="#111827" stroke="#64748B" stroke-width="1"/>
+    <text x="592" y="236" text-anchor="middle" fill="#FBBF24">PYTHON &gt;= 3.10</text>
+  </g>
+
+  <!-- Right column: precision SLA timeline ledger diagram -->
+  <g transform="translate(788, 78)">
+    <rect x="0" y="0" width="324" height="164" rx="6" fill="#111827" stroke="#64748B" stroke-width="1.2"/>
+    <text x="18" y="26" fill="#94A3B8" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="11" font-weight="600" letter-spacing="1.2">ART. 14 STATUTORY TIMELINE</text>
+    <line x1="18" y1="36" x2="306" y2="36" stroke="#1E293B" stroke-width="1"/>
+
+    <!-- Baseline axis -->
+    <line x1="34" y1="86" x2="290" y2="86" stroke="#64748B" stroke-width="2"/>
+    <!-- T0 -->
+    <circle cx="34" cy="86" r="6" fill="#60A5FA"/>
+    <text x="34" y="68" text-anchor="middle" fill="#F1F5F9" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="12" font-weight="700">T0</text>
+    <text x="34" y="108" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="10">Aware</text>
+    <!-- 24h -->
+    <circle cx="114" cy="86" r="6" fill="#FBBF24"/>
+    <text x="114" y="68" text-anchor="middle" fill="#FBBF24" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="12" font-weight="700">24h</text>
+    <text x="114" y="108" text-anchor="middle" fill="#CBD5E1" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="10">Early</text>
+    <text x="114" y="120" text-anchor="middle" fill="#CBD5E1" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="10">Warning</text>
+    <!-- 72h -->
+    <circle cx="202" cy="86" r="6" fill="#60A5FA"/>
+    <text x="202" y="68" text-anchor="middle" fill="#60A5FA" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="12" font-weight="700">72h</text>
+    <text x="202" y="108" text-anchor="middle" fill="#CBD5E1" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="10">Notif.</text>
+    <!-- 14d -->
+    <circle cx="288" cy="86" r="6" fill="#34D399"/>
+    <text x="288" y="68" text-anchor="middle" fill="#34D399" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="12" font-weight="700">14d</text>
+    <text x="288" y="108" text-anchor="middle" fill="#CBD5E1" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="10">Final</text>
+    <text x="288" y="120" text-anchor="middle" fill="#CBD5E1" font-family="ui-sans-serif, 'Ubuntu', 'Liberation Sans', sans-serif" font-size="10">Report</text>
+
+    <!-- Bottom SHA-256 chain strip -->
+    <line x1="18" y1="132" x2="306" y2="132" stroke="#1E293B" stroke-width="1"/>
+    <text x="18" y="151" fill="#34D399" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="11">SHA-256 CHAIN  seq:1 -> seq:2 -> seq:N</text>
+  </g>
+
+  <!-- Footer ledger strip -->
+  <text x="64" y="286" fill="#94A3B8" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="12">lb1121/eu-cra-sla-vault  ·  https://shieldlab.top</text>
+  <text x="1112" y="286" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, 'Ubuntu Mono', 'Liberation Mono', monospace" font-size="12">OFFLINE-FIRST · COPY-PASTE ENISA SRP DOSSIER</text>
+</svg>

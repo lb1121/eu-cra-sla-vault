@@ -25,7 +25,7 @@ MERCHANT_WALLET = "0x1111111111111111111111111111111111111111"
 AGENT_WALLET = "0x2222222222222222222222222222222222222222"
 
 
-def test_x402_header_roundtrip_and_pricing():
+def test_x402_header_roundtrip_and_pricing() -> None:
     req = build_x402_requirement(
         recipient_wallet=MERCHANT_WALLET,
         resource="/api/v1/cra/entitlement/solo",
@@ -42,7 +42,7 @@ def test_x402_header_roundtrip_and_pricing():
     assert decoded["accepts"][0]["maxAmountRequired"] == "29000000"
 
 
-def test_x402_verified_agent_payment_issues_offline_entitlement_token():
+def test_x402_verified_agent_payment_issues_offline_entitlement_token() -> None:
     req = build_x402_requirement(
         recipient_wallet=MERCHANT_WALLET,
         resource="/api/v1/cra/entitlement/solo",
@@ -84,7 +84,7 @@ def test_x402_verified_agent_payment_issues_offline_entitlement_token():
     assert AGENT_WALLET.lower() in grant.customer_email
 
 
-def test_x402_rejects_underpayment_and_wrong_recipient():
+def test_x402_rejects_underpayment_and_wrong_recipient() -> None:
     req = build_x402_requirement(
         recipient_wallet=MERCHANT_WALLET,
         resource="/api/v1/cra/scan",
@@ -129,7 +129,7 @@ def test_x402_rejects_underpayment_and_wrong_recipient():
         )
 
 
-def test_cli_x402_quote(capsys):
+def test_cli_x402_quote(capsys: pytest.CaptureFixture[str]) -> None:
     rc = cli_main(
         [
             "x402-quote",

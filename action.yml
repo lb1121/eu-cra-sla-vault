@@ -61,26 +61,27 @@ runs:
         export PYTHONPATH="${GITHUB_ACTION_PATH}/src:${PYTHONPATH:-}"
         KEV_FILE="${INPUT_KEV}"
         if [ -z "${KEV_FILE}" ]; then
-          KEV_FILE="/tmp/cisa_kev_feed.json"
+          KEV_FILE="${RUNNER_TEMP:-/tmp}/cisa_kev_feed.json"
           FEED_URL="${CISA_KEV_FEED_URL:-${INPUT_KEV_URL}}"
           curl -fsSL "${FEED_URL}" -o "${KEV_FILE}"
         fi
+        PY_BIN=$(command -v python3 || command -v python)
         EXTRA_FLAG=""
         if [ "${INPUT_FAIL}" = "true" ]; then
           EXTRA_FLAG="--fail-on-kev"
         fi
         set +e
-        OUT_JSON=$(python3 -m cra_sla_vault.cli scan --sbom "${INPUT_SBOM}" --kev "${KEV_FILE}" ${EXTRA_FLAG})
+        OUT_JSON=$("${PY_BIN}" -m cra_sla_vault.cli scan --sbom "${INPUT_SBOM}" --kev "${KEV_FILE}" ${EXTRA_FLAG})
         RC=$?
         set -e
         echo "${OUT_JSON}"
-        TRIGGERED=$(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(str(d["cra_article_14_triggered"]).lower())' <<< "${OUT_JSON}")
-        COUNT=$(python3 -c 'import json,sys; d=json.loads(sys.stdin.read()); print(d["match_count"])' <<< "${OUT_JSON}")
+        TRIGGERED=$("${PY_BIN}" -c 'import json,sys; d=json.loads(sys.stdin.read()); print(str(d["cra_article_14_triggered"]).lower())' <<< "${OUT_JSON}")
+        COUNT=$("${PY_BIN}" -c 'import json,sys; d=json.loads(sys.stdin.read()); print(d["match_count"])' <<< "${OUT_JSON}")
         echo "triggered=${TRIGGERED}" >> "${GITHUB_OUTPUT}"
         echo "match_count=${COUNT}" >> "${GITHUB_OUTPUT}"
 
         if [ -n "${INPUT_VAULT_TOKEN}" ] && [ -n "${INPUT_VAULT_ENDPOINT}" ]; then
-          ARCHIVE_BODY=$(python3 - "${INPUT_SBOM}" <<'PY'
+          ARCHIVE_BODY=$("${PY_BIN}" - "${INPUT_SBOM}" <<'PY'
         import hashlib, json, pathlib, sys, time
         raw = pathlib.Path(sys.argv[1]).read_bytes()
         doc = json.loads(raw.decode("utf-8"))

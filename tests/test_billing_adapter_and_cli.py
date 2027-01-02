@@ -5,10 +5,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
+from cra_sla_vault import __version__
 from cra_sla_vault.billing_adapter import (
     MorProvider,
     PlanTier,
@@ -28,7 +32,7 @@ def test_creem_5x5_key_validation_and_checkout_failover() -> None:
 
     primary = build_dual_mor_checkout_session(
         tier=PlanTier.SOLO_VENDOR,
-        customer_email="compliance@iot-gmbh.de",
+        customer_email="compliance@example.com",
         creem_product_id="prod_creem_29",
         waffo_product_id="prod_waffo_29",
         creem_healthy=True,
@@ -41,7 +45,7 @@ def test_creem_5x5_key_validation_and_checkout_failover() -> None:
 
     failover = build_dual_mor_checkout_session(
         tier=PlanTier.SOLO_VENDOR,
-        customer_email="compliance@iot-gmbh.de",
+        customer_email="compliance@example.com",
         creem_product_id="prod_creem_29",
         waffo_product_id="prod_waffo_29",
         creem_healthy=False,
@@ -57,7 +61,7 @@ def test_creem_and_waffo_webhooks_and_offline_token_roundtrip() -> None:
     creem_payload = {
         "object": {
             "id": "sub_creem_001",
-            "customer_email": "ciso@nordic-plc.se",
+            "customer_email": "ciso@example.com",
             "current_period_end_epoch": 1900000000,
             "license_key": "CRA27-EU999-VAULT-55KEY-2027A",
             "metadata": {"tier": "solo_vendor"},
@@ -77,7 +81,7 @@ def test_creem_and_waffo_webhooks_and_offline_token_roundtrip() -> None:
         MorProvider.WAFFO_PANCAKE,
         {
             "data": {
-                "buyer_email": "ops@alpine-tech.at",
+                "buyer_email": "ops@example.com",
                 "subscription_id": "wf_sub_88",
                 "period_end_unix": 1900000000,
                 "custom_fields": {"tier": "team_compliance"},
@@ -149,7 +153,7 @@ def test_cli_end_to_end_scan_chain_and_srp_export(tmp_path: Path, capsys: pytest
             "--awareness",
             "2026-12-31T01:00:00Z",
             "--actor",
-            "sec@iot.de",
+            "sec@example.com",
             "--chain-out",
             str(chain_file),
         ]
@@ -174,7 +178,7 @@ def test_cli_end_to_end_scan_chain_and_srp_export(tmp_path: Path, capsys: pytest
             "--manufacturer",
             "IoT Works GmbH",
             "--email",
-            "sec@iot.de",
+            "sec@example.com",
             "--product",
             "EdgeBox",
             "--version",
@@ -245,7 +249,7 @@ def test_cli_export_srp_advisory_format(tmp_path: Path, capsys: pytest.CaptureFi
             "--manufacturer",
             "IoT Works GmbH",
             "--email",
-            "sec@iot.de",
+            "sec@example.com",
             "--product",
             "EdgeBox",
             "--version",
@@ -266,3 +270,32 @@ def test_cli_export_srp_advisory_format(tmp_path: Path, capsys: pytest.CaptureFi
     assert "CVE-2024-3094" in advisory_md
     assert "EdgeBox" in advisory_md
     assert "DNSC / CERT-RO" in advisory_md
+
+
+def test_cli_version_flag_exits_zero() -> None:
+    root = Path(__file__).resolve().parents[1]
+    env = os.environ.copy()
+    src_path = str(root / "src")
+    env["PYTHONPATH"] = f"{src_path}{os.pathsep}{env['PYTHONPATH']}" if env.get("PYTHONPATH") else src_path
+    proc = subprocess.run(
+        [sys.executable, "-m", "cra_sla_vault.cli", "--version"],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    assert __version__ in proc.stdout
+    assert proc.returncode == 0
+
+    proc_short = subprocess.run(
+        [sys.executable, "-m", "cra_sla_vault.cli", "-V"],
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    assert __version__ in proc_short.stdout

@@ -1,4 +1,3 @@
-.loopx/
 .memsearch/
 __pycache__/
 *.py[cod]
@@ -9,6 +8,11 @@ build/
 .wrangler/
 .dev.vars
 .env
+.venv/
+.coverage
+coverage.xml
+htmlcov/
+docs/assets/_render/
 DEEPRESEARCH_FEASIBILITY.md
 FEASIBILITY_SCORECARD.json
 GOAL_CHARTER.md

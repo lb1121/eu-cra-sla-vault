@@ -1,0 +1,23 @@
+ShieldLab EU CRA SLA Vault (cra-sla-vault)
+Copyright 2026-2027 ShieldLab Contributors
+
+This product includes software developed by ShieldLab (https://shieldlab.top/).
+
+LEGAL & COMPLIANCE DISCLAIMER (Regulation (EU) 2024/2847)
+You are solely responsible for determining the legal compliance obligations
+of Your own products and services, and solely responsible for submitting any
+required notices and reports under Regulation (EU) 2024/2847 (Cyber Resilience Act).
+The official ENISA Single Reporting Platform (SRP) does not currently expose a
+public automated submission API; ShieldLab generates SHA-256 sealed draft
+dossier packets for manual submission by Your compliance team.
+
+OPEN-CORE & HOSTED SAAS BOUNDARY
+The Python CLI (`cra-vault`), 27 EU Member State CSIRT directory, CycloneDX-KEV
+matcher, SHA-256 SLA audit chain, Customer Security Advisory exporter, GitHub
+Action (`action.yml`), and client-side WebCrypto previewer are licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+Optional hosted cloud features on https://shieldlab.top/ (multi-release Cloudflare
+D1 digest archival, automated daily KEV delta monitoring, 6-hour pre-breach webhook
+escalation, offline `crav1.*` entitlement tokens, and hosted API endpoints) are
+commercial SaaS offerings governed by https://shieldlab.top/terms.html.

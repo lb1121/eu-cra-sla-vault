@@ -170,74 +170,118 @@ def match_cyclonedx_against_kev(
 ) -> list[KevMatch]:
     """Match CycloneDX SBOM components against CISA KEV actively exploited vulnerabilities."""
     components = parse_cyclonedx_components(sbom)
+    if not components or not kev_entries:
+        return []
+
+    # Pre-index KEV entries once before scanning components.
+    purl_exact: dict[tuple[str, str, str], list[tuple[int, int, str]]] = {}
+    purl_any: dict[tuple[str, str], list[tuple[int, int, str]]] = {}
+    prod_by_name: dict[str, list[tuple[int, str, str, frozenset[str] | None]]] = {}
+    prod_by_cpe_prefix: dict[str, list[tuple[int, str, str, frozenset[str] | None]]] = {}
+
+    for idx, kev in enumerate(kev_entries):
+        for purl_pos, target_raw in enumerate(kev.affected_purls):
+            try:
+                target_purl = parse_purl(target_raw)
+            except ValueError:
+                continue
+            if target_purl.version:
+                exact_key = (target_purl.pkg_type, target_purl.canonical_name, target_purl.version)
+                purl_exact.setdefault(exact_key, []).append((idx, purl_pos, target_raw))
+            else:
+                any_key = (target_purl.pkg_type, target_purl.canonical_name)
+                purl_any.setdefault(any_key, []).append((idx, purl_pos, target_raw))
+
+        if kev.product:
+            prod_norm = _normalize_token(kev.product)
+            if prod_norm:
+                vendor_norm = _normalize_token(kev.vendor_project)
+                versions_set = frozenset(kev.affected_versions) if kev.affected_versions else None
+                entry_meta = (idx, prod_norm, vendor_norm, versions_set)
+                prod_by_name.setdefault(prod_norm, []).append(entry_meta)
+                if len(prod_norm) >= 4:
+                    prod_by_cpe_prefix.setdefault(prod_norm[:4], []).append(entry_meta)
+
     matches: list[KevMatch] = []
-    seen_pairs: set[tuple[str, str]] = set()
 
     for comp in components:
-        parsed_comp_purl: ParsedPurl | None = None
+        # Rank hits by (kev_idx, tier, purl_pos) where tier 0=purl, 1=product.
+        # Matches the original nested-loop semantics: earliest entry wins on duplicate CVE IDs,
+        # PURL beats product within the same entry, and earliest matching affected_purls wins.
+        best_hits: dict[str, tuple[int, int, int, str]] = {}
+
         if comp.purl:
             try:
                 parsed_comp_purl = parse_purl(comp.purl)
             except ValueError:
                 parsed_comp_purl = None
+            if parsed_comp_purl is not None:
+                pkg_key = (parsed_comp_purl.pkg_type, parsed_comp_purl.canonical_name)
+                for idx, purl_pos, target_raw in purl_any.get(pkg_key, ()):
+                    cve_id = kev_entries[idx].cve_id
+                    rank = (idx, 0, purl_pos)
+                    prev = best_hits.get(cve_id)
+                    if prev is None or rank < prev[:3]:
+                        best_hits[cve_id] = (idx, 0, purl_pos, f"purl_match:{target_raw}")
+                if parsed_comp_purl.version:
+                    exact_key = (pkg_key[0], pkg_key[1], parsed_comp_purl.version)
+                    for idx, purl_pos, target_raw in purl_exact.get(exact_key, ()):
+                        cve_id = kev_entries[idx].cve_id
+                        rank = (idx, 0, purl_pos)
+                        prev = best_hits.get(cve_id)
+                        if prev is None or rank < prev[:3]:
+                            best_hits[cve_id] = (idx, 0, purl_pos, f"purl_match:{target_raw}")
 
         comp_name_norm = _normalize_token(comp.name)
         comp_cpe_lower = comp.cpe.lower()
+        comp_supplier_norm = _normalize_token(comp.supplier) if comp.supplier else ""
 
-        for kev in kev_entries:
-            reason = ""
-            # 1. Exact or versioned PURL match (highest precision)
-            if parsed_comp_purl and kev.affected_purls:
-                for target_raw in kev.affected_purls:
-                    try:
-                        target_purl = parse_purl(target_raw)
-                    except ValueError:
-                        continue
-                    same_pkg = (
-                        target_purl.pkg_type == parsed_comp_purl.pkg_type
-                        and target_purl.canonical_name == parsed_comp_purl.canonical_name
-                    )
-                    if same_pkg and (not target_purl.version or target_purl.version == parsed_comp_purl.version):
-                        reason = f"purl_match:{target_raw}"
-                        break
+        def _check_product_candidates(
+            candidates: list[tuple[int, str, str, frozenset[str] | None]],
+            check_cpe: bool,
+        ) -> None:
+            for idx, prod_norm, vendor_norm, versions_set in candidates:
+                if check_cpe and prod_norm not in comp_cpe_lower:
+                    continue
+                if versions_set is not None and (not comp.version or comp.version not in versions_set):
+                    continue
+                if (
+                    vendor_norm
+                    and comp.supplier
+                    and comp_supplier_norm != vendor_norm
+                    and vendor_norm not in comp_cpe_lower
+                ):
+                    continue
+                kev = kev_entries[idx]
+                rank = (idx, 1, 0)
+                prev = best_hits.get(kev.cve_id)
+                if prev is None or rank < prev[:3]:
+                    best_hits[kev.cve_id] = (idx, 1, 0, f"product_match:{kev.vendor_project}/{kev.product}")
 
-            # 2. Product + optional version match (fallback for raw CISA KEV entries without PURLs)
-            if not reason and kev.product:
-                kev_prod_norm = _normalize_token(kev.product)
-                kev_vendor_norm = _normalize_token(kev.vendor_project)
-                name_hit = (
-                    (kev_prod_norm and comp_name_norm == kev_prod_norm)
-                    or (kev_prod_norm and len(kev_prod_norm) >= 4 and kev_prod_norm in comp_cpe_lower)
-                )
-                vendor_ok = (
-                    not kev_vendor_norm
-                    or not comp.supplier
-                    or _normalize_token(comp.supplier) == kev_vendor_norm
-                    or kev_vendor_norm in comp_cpe_lower
-                )
-                version_ok = (
-                    not kev.affected_versions
-                    or (comp.version and comp.version in kev.affected_versions)
-                )
-                if name_hit and vendor_ok and version_ok:
-                    reason = f"product_match:{kev.vendor_project}/{kev.product}"
+        exact_name_cands = prod_by_name.get(comp_name_norm)
+        if exact_name_cands:
+            _check_product_candidates(exact_name_cands, check_cpe=False)
 
-            if reason:
-                pair = (kev.cve_id, comp.bom_ref)
-                if pair not in seen_pairs:
-                    seen_pairs.add(pair)
-                    matches.append(
-                        KevMatch(
-                            cve_id=kev.cve_id,
-                            component_bom_ref=comp.bom_ref,
-                            component_name=comp.name,
-                            component_version=comp.version,
-                            component_purl=comp.purl,
-                            match_reason=reason,
-                            date_added=kev.date_added,
-                            due_date=kev.due_date,
-                            known_ransomware_campaign_use=kev.known_ransomware_campaign_use,
-                        )
-                    )
+        if len(comp_cpe_lower) >= 4 and prod_by_cpe_prefix:
+            for pos in range(len(comp_cpe_lower) - 3):
+                prefix_cands = prod_by_cpe_prefix.get(comp_cpe_lower[pos : pos + 4])
+                if prefix_cands:
+                    _check_product_candidates(prefix_cands, check_cpe=True)
+
+        for cve_id, (idx, _tier, _purl_pos, reason) in best_hits.items():
+            kev = kev_entries[idx]
+            matches.append(
+                KevMatch(
+                    cve_id=cve_id,
+                    component_bom_ref=comp.bom_ref,
+                    component_name=comp.name,
+                    component_version=comp.version,
+                    component_purl=comp.purl,
+                    match_reason=reason,
+                    date_added=kev.date_added,
+                    due_date=kev.due_date,
+                    known_ransomware_campaign_use=kev.known_ransomware_campaign_use,
+                )
+            )
 
     return sorted(matches, key=lambda m: (m.cve_id, m.component_bom_ref))

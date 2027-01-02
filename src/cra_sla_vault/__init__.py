@@ -1,5 +1,7 @@
 """EU CRA Article 14 24h/72h/14d SLA Clock & ENISA SRP Dossier Vault."""
 
+__version__ = "0.1.0"
+
 from .sbom_kev_matcher import (
     KevCatalogEntry,
     KevMatch,
@@ -27,6 +29,7 @@ from .srp_dossier import (
 )
 
 __all__ = [
+    "__version__",
     "AuditEvent",
     "EU_CSIRT_DIRECTORY",
     "EU_MEMBER_STATE_CSIRTS",

@@ -21,3 +21,11 @@ ShieldLab builds zero-upload, open-core security compliance tools for EU Cyber R
 - [x402 USDC Quote Endpoint](https://shieldlab.top/api/x402/quote): Returns HTTP 402 with Base64 PAYMENT-REQUIRED headers quoting USDC on Base and Polygon for cra_scan ($0.25), solo_vendor ($29), team_compliance ($69), and cu_shield_pro ($39).
 - [Checkout Router](https://shieldlab.top/api/checkout): Routes card subscriptions to Creem.io or Waffo Pancake, or falls back cleanly to x402 USDC instructions and support@shieldlab.top onboarding.
 - [Full LLM Specification](https://shieldlab.top/llms-full.txt): Complete technical reference of CLI flags, 27 EU CSIRTs, x402 protocol headers, D1 vault endpoints, and wrap-mcp commands.
+
+## Open-Source Ecosystem
+
+- [eu-cra-sla-vault](https://github.com/lb1121/eu-cra-sla-vault): Apache-2.0 Python CLI and GitHub Action for EU CRA Article 14 SLA clocks, 27 CSIRTs, and ENISA SRP dossiers.
+- [cu-screen-shield](https://github.com/lb1121/cu-screen-shield): MIT sub-1ms Rust screen redactor, AX-tree secret scrubber, Retina 2x click firewall, and wrap-mcp proxy.
+- [skill-sandbox-audit](https://github.com/lb1121/skill-sandbox-audit): MIT zero-dependency AST, Unicode smuggling, and canary honeytrap security auditor for SKILL.md and AGENTS.md.
+- [agent-browser-bench](https://github.com/lb1121/agent-browser-bench): MIT offline $0-API-cost CLI benchmark for AI agent browser engines and hidden-DOM prompt injection.
+- [ShieldLab Maintainer Profile](https://github.com/lb1121): Open-source portfolio across AI Agent Skills, deterministic guardrails, and compliance automation.

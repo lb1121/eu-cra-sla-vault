@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
 from .billing_adapter import PlanTier, verify_offline_entitlement_token
 from .sbom_kev_matcher import match_cyclonedx_against_kev, parse_cisa_kev_feed
 from .sla_clock import IncidentType, SlaAuditChain, compute_article_14_deadlines
@@ -152,6 +153,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cra-vault",
         description="EU CRA Article 14 24h/72h/14d SLA Clock & ENISA SRP Dossier Vault CLI",
+    )
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

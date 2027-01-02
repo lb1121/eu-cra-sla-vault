@@ -120,3 +120,305 @@ def test_match_respects_version_filter_no_false_positive() -> None:
         affected_versions=("3.0.1", "3.0.2"),
     )
     assert match_cyclonedx_against_kev(SAMPLE_CYCLONEDX_16, [entry]) == []
+
+
+def _reference_brute_force_match(sbom: dict, kev_entries: list[KevCatalogEntry]) -> list:
+    """Reference O(C*K) matcher matching original pre-index semantics verbatim."""
+    from cra_sla_vault.sbom_kev_matcher import KevMatch, _normalize_token
+
+    components = parse_cyclonedx_components(sbom)
+    matches = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for comp in components:
+        parsed_comp_purl = None
+        if comp.purl:
+            try:
+                parsed_comp_purl = parse_purl(comp.purl)
+            except ValueError:
+                parsed_comp_purl = None
+        comp_name_norm = _normalize_token(comp.name)
+        comp_cpe_lower = comp.cpe.lower()
+        for kev in kev_entries:
+            reason = ""
+            if parsed_comp_purl and kev.affected_purls:
+                for target_raw in kev.affected_purls:
+                    try:
+                        target_purl = parse_purl(target_raw)
+                    except ValueError:
+                        continue
+                    same_pkg = (
+                        target_purl.pkg_type == parsed_comp_purl.pkg_type
+                        and target_purl.canonical_name == parsed_comp_purl.canonical_name
+                    )
+                    if same_pkg and (not target_purl.version or target_purl.version == parsed_comp_purl.version):
+                        reason = f"purl_match:{target_raw}"
+                        break
+            if not reason and kev.product:
+                kev_prod_norm = _normalize_token(kev.product)
+                kev_vendor_norm = _normalize_token(kev.vendor_project)
+                name_hit = (
+                    (kev_prod_norm and comp_name_norm == kev_prod_norm)
+                    or (kev_prod_norm and len(kev_prod_norm) >= 4 and kev_prod_norm in comp_cpe_lower)
+                )
+                vendor_ok = (
+                    not kev_vendor_norm
+                    or not comp.supplier
+                    or _normalize_token(comp.supplier) == kev_vendor_norm
+                    or kev_vendor_norm in comp_cpe_lower
+                )
+                version_ok = (
+                    not kev.affected_versions
+                    or (comp.version and comp.version in kev.affected_versions)
+                )
+                if name_hit and vendor_ok and version_ok:
+                    reason = f"product_match:{kev.vendor_project}/{kev.product}"
+            if reason:
+                pair = (kev.cve_id, comp.bom_ref)
+                if pair not in seen_pairs:
+                    seen_pairs.add(pair)
+                    matches.append(
+                        KevMatch(
+                            cve_id=kev.cve_id,
+                            component_bom_ref=comp.bom_ref,
+                            component_name=comp.name,
+                            component_version=comp.version,
+                            component_purl=comp.purl,
+                            match_reason=reason,
+                            date_added=kev.date_added,
+                            due_date=kev.due_date,
+                            known_ransomware_campaign_use=kev.known_ransomware_campaign_use,
+                        )
+                    )
+    return sorted(matches, key=lambda m: (m.cve_id, m.component_bom_ref))
+
+
+def test_match_empty_inputs_and_invalid_format() -> None:
+    empty_sbom = {"bomFormat": "CycloneDX", "components": []}
+    sample_kev = [
+        KevCatalogEntry("CVE-2026-1000", "Acme", "Widget", "Test", "2026-01-01", "2026-01-22")
+    ]
+    assert match_cyclonedx_against_kev(empty_sbom, sample_kev) == []
+    assert match_cyclonedx_against_kev(SAMPLE_CYCLONEDX_16, []) == []
+    with pytest.raises(ValueError, match="Unsupported SBOM format"):
+        match_cyclonedx_against_kev({"bomFormat": "SPDX", "components": []}, [])
+
+
+def test_match_indexed_parity_with_reference_edge_cases() -> None:
+    edge_sbom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "components": [
+            # Case sensitivity, qualifiers, subpath, encoded namespace
+            {
+                "bom-ref": "c-purl-case",
+                "name": "Requests",
+                "version": "2.31.0",
+                "purl": "pkg:PYPI/Requests@2.31.0?repository_url=https://pypi.example.com#sub/dir",
+            },
+            # Encoded scoped npm package
+            {
+                "bom-ref": "c-npm-scope",
+                "name": "core",
+                "version": "1.2.3",
+                "purl": "pkg:npm/%40acme/core@1.2.3?vcs_url=git+https://example.com/repo",
+            },
+            # Unversioned component PURL vs unversioned/versioned KEV PURL
+            {
+                "bom-ref": "c-unver",
+                "name": "busybox",
+                "version": "",
+                "purl": "pkg:generic/busybox",
+            },
+            # Short product name (< 4 chars) only matches exact normalized name, not CPE
+            {
+                "bom-ref": "c-short-name",
+                "name": "jq",
+                "version": "1.7",
+                "cpe": "cpe:2.3:a:other:libgo:1.0:*:*:*:*:*:*:*",
+            },
+            # CPE substring match (product >= 4 chars) with vendor mismatch vs CPE vendor match
+            {
+                "bom-ref": "c-cpe-hit",
+                "name": "custom-bundle",
+                "version": "3.0.7",
+                "cpe": "cpe:2.3:a:openssl:libopenssl-fips:3.0.7:*:*:*:*:*:*:*",
+                "supplier": {"name": "WrongSupplier"},
+            },
+            # Punctuation-only supplier must still fail vendor check when vendor not in CPE
+            {
+                "bom-ref": "c-punct-supplier",
+                "name": "alpha-lib",
+                "version": "1.0.0",
+                "supplier": {"name": "---"},
+            },
+            # Empty version should not match affected_versions=("",)
+            {
+                "bom-ref": "c-empty-ver",
+                "name": "beta-lib",
+                "version": "",
+            },
+            # Component matching same CVE via both PURL and product, plus duplicate CVE entries
+            {
+                "bom-ref": "c-dup-cve",
+                "name": "dup-pkg",
+                "version": "2.0.0",
+                "purl": "pkg:pypi/dup-pkg@2.0.0",
+                "supplier": {"name": "DupVendor"},
+            },
+            # Unversioned + versioned PURLs in same KEV entry
+            {
+                "bom-ref": "c-multi-purl",
+                "name": "multi-pkg",
+                "version": "4.5.6",
+                "purl": "pkg:cargo/multi-pkg@4.5.6",
+            },
+        ],
+    }
+
+    kev_entries = [
+        KevCatalogEntry(
+            cve_id="CVE-2026-0010",
+            vendor_project="PSF",
+            product="requests",
+            vulnerability_name="Case/qualifier/subpath PURL",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+            affected_purls=("bad-purl", "pkg:pypi/requests@2.31.0?os=linux#other"),
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0011",
+            vendor_project="Acme",
+            product="core",
+            vulnerability_name="Scoped npm PURL",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+            affected_purls=("pkg:npm/@acme/core@1.2.3",),
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0012",
+            vendor_project="BusyBox",
+            product="busybox",
+            vulnerability_name="Unversioned PURL match",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+            affected_purls=("pkg:generic/busybox@1.36.0", "pkg:generic/busybox"),
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0013",
+            vendor_project="jqlang",
+            product="jq",
+            vulnerability_name="Short name match",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0014",
+            vendor_project="Google",
+            product="go",
+            vulnerability_name="Short name must not match CPE substring",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0015",
+            vendor_project="OpenSSL",
+            product="Open-SSL",
+            vulnerability_name="CPE substring + vendor in CPE",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+            affected_versions=("3.0.7",),
+        ),
+        # Shares 4-char CPE prefix ("open") with c-cpe-hit but full product does not match.
+        KevCatalogEntry(
+            cve_id="CVE-2026-0022",
+            vendor_project="OpenSSL",
+            product="openldap",
+            vulnerability_name="4-char CPE prefix collision rejected",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0016",
+            vendor_project="AlphaVendor",
+            product="alpha-lib",
+            vulnerability_name="Punctuation-only supplier rejected",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0017",
+            vendor_project="BetaVendor",
+            product="beta-lib",
+            vulnerability_name="Empty version rejected",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+            affected_versions=("",),
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0018",
+            vendor_project="---",
+            product="---",
+            vulnerability_name="Punctuation-only product ignored",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+        ),
+        # Duplicate CVE ID: entry 0 matches by product_match, entry 1 matches by purl_match.
+        # Original loop yields entry 0 (product_match).
+        KevCatalogEntry(
+            cve_id="CVE-2026-0019",
+            vendor_project="DupVendor",
+            product="dup-pkg",
+            vulnerability_name="First dup entry (product)",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+        ),
+        KevCatalogEntry(
+            cve_id="CVE-2026-0019",
+            vendor_project="DupVendor",
+            product="dup-pkg",
+            vulnerability_name="Second dup entry (purl)",
+            date_added="2026-01-02",
+            due_date="2026-01-23",
+            affected_purls=("pkg:pypi/dup-pkg@2.0.0",),
+        ),
+        # Single entry matching both versioned and unversioned PURLs + product: first matching PURL wins.
+        KevCatalogEntry(
+            cve_id="CVE-2026-0020",
+            vendor_project="Multi",
+            product="multi-pkg",
+            vulnerability_name="Multi PURL precedence",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+            affected_purls=("pkg:cargo/multi-pkg@4.5.6", "pkg:cargo/multi-pkg"),
+        ),
+        # Unversioned listed before versioned: unversioned must win because it appears earlier.
+        KevCatalogEntry(
+            cve_id="CVE-2026-0021",
+            vendor_project="Multi",
+            product="multi-pkg",
+            vulnerability_name="Unversioned before versioned",
+            date_added="2026-01-01",
+            due_date="2026-01-22",
+            affected_purls=("pkg:cargo/multi-pkg", "pkg:cargo/multi-pkg@4.5.6"),
+        ),
+    ]
+
+    actual = match_cyclonedx_against_kev(edge_sbom, kev_entries)
+    expected = _reference_brute_force_match(edge_sbom, kev_entries)
+    assert actual == expected
+
+    by_cve = {m.cve_id: m for m in actual}
+    assert by_cve["CVE-2026-0010"].match_reason == "purl_match:pkg:pypi/requests@2.31.0?os=linux#other"
+    assert by_cve["CVE-2026-0011"].match_reason == "purl_match:pkg:npm/@acme/core@1.2.3"
+    assert by_cve["CVE-2026-0012"].match_reason == "purl_match:pkg:generic/busybox"
+    assert by_cve["CVE-2026-0013"].match_reason == "product_match:jqlang/jq"
+    assert "CVE-2026-0014" not in by_cve
+    assert by_cve["CVE-2026-0015"].match_reason == "product_match:OpenSSL/Open-SSL"
+    assert "CVE-2026-0022" not in by_cve
+    assert "CVE-2026-0016" not in by_cve
+    assert "CVE-2026-0017" not in by_cve
+    assert "CVE-2026-0018" not in by_cve
+    assert by_cve["CVE-2026-0019"].match_reason == "product_match:DupVendor/dup-pkg"
+    assert by_cve["CVE-2026-0020"].match_reason == "purl_match:pkg:cargo/multi-pkg@4.5.6"
+    assert by_cve["CVE-2026-0021"].match_reason == "purl_match:pkg:cargo/multi-pkg"
+

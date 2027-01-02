@@ -13,7 +13,16 @@ def test_license_and_pyproject_apache_2() -> None:
     pyproject_txt = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
 
     assert "Apache License" in license_txt
-    assert "Version 2.0" in license_txt
+    assert "Version 2.0, January 2004" in license_txt
+    assert "(an example is provided in the Appendix below)" in license_txt
+    assert (
+        "You are solely responsible for determining the\n"
+        "      appropriateness of using or redistributing the Work and assume any\n"
+        "      risks associated with Your exercise of permissions under this License."
+    ) in license_txt
+    assert "loss of goodwill,\n      work stoppage, computer failure or malfunction" in license_txt
+    assert "END OF TERMS AND CONDITIONS" in license_txt
+    assert "Regulation (EU) 2024/2847" not in license_txt
     assert "Copyright 2026-2027 ShieldLab Contributors" in license_txt
     assert 'license = {text = "Apache-2.0"}' in pyproject_txt
 
@@ -47,7 +56,8 @@ def test_github_action_zero_friction_kev_and_vault_inputs() -> None:
     assert "kev_feed_url:" in action_yml
     assert "vault_token:" in action_yml
     assert "vault_endpoint:" in action_yml
-    assert "/tmp/cisa_kev_feed.json" in action_yml
+    assert "${RUNNER_TEMP:-/tmp}/cisa_kev_feed.json" in action_yml
+    assert "command -v python3 || command -v python" in action_yml
     # Ensure kev_path is optional (required: false)
     kev_block = action_yml.split("kev_path:", 1)[1].split("kev_feed_url:", 1)[0]
     assert "required: false" in kev_block

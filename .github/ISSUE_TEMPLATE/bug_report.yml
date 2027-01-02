@@ -1,0 +1,47 @@
+name: Bug Report
+description: Report a bug in cra-vault CLI, GitHub Action, or shieldlab.top sandbox
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Please verify your report contains no secrets, private SBOM IP, or personal information.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Linux (Ubuntu / Debian / Alpine)
+        - macOS
+        - Windows (PowerShell / CMD)
+        - GitHub Actions Runner
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: cra-vault / Python Version
+      placeholder: "e.g. cra-vault 0.1.0, Python 3.12.4"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behavior and include sanitized CLI output or stack traces.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal command or sanitized CycloneDX JSON snippet.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true

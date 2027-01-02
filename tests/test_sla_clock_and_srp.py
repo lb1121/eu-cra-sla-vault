@@ -38,8 +38,8 @@ def test_article_14_deadlines_and_status_transitions() -> None:
 
 def test_sha256_audit_chain_detects_tampering() -> None:
     chain = SlaAuditChain("CRA-2026-001")
-    chain.append("AWARENESS_LOGGED", "2026-12-30T10:00:00Z", "secops@acme.eu", {"cve": "CVE-2024-3094"})
-    chain.append("EARLY_WARNING_EXPORTED", "2026-12-30T18:30:00Z", "secops@acme.eu", {"csirt": "DE"})
+    chain.append("AWARENESS_LOGGED", "2026-12-30T10:00:00Z", "secops@example.com", {"cve": "CVE-2024-3094"})
+    chain.append("EARLY_WARNING_EXPORTED", "2026-12-30T18:30:00Z", "secops@example.com", {"csirt": "DE"})
 
     ok, msg = chain.verify_chain()
     assert ok is True
@@ -64,7 +64,7 @@ def test_build_and_render_enisa_srp_dossier() -> None:
         awareness_utc="2026-12-30T08:00:00Z",
     )
     chain = SlaAuditChain("CRA-2026-002")
-    chain.append("AWARENESS_LOGGED", "2026-12-30T08:00:00Z", "ciso@acme.de", {"source": "cisa_kev"})
+    chain.append("AWARENESS_LOGGED", "2026-12-30T08:00:00Z", "ciso@example.com", {"source": "cisa_kev"})
 
     matches = [
         KevMatch(
@@ -83,7 +83,7 @@ def test_build_and_render_enisa_srp_dossier() -> None:
     packet = build_srp_dossier(
         stage=SrpStage.EARLY_WARNING_24H,
         manufacturer_name="Acme Embedded GmbH",
-        manufacturer_contact_email="security@acme-embedded.de",
+        manufacturer_contact_email="security@example.com",
         product_name="Acme Gateway Pro",
         product_version="2.4.1",
         coordinator_country_code="DE",
@@ -113,7 +113,7 @@ def test_srp_dossier_rejects_unknown_member_state() -> None:
         build_srp_dossier(
             stage=SrpStage.EARLY_WARNING_24H,
             manufacturer_name="Acme",
-            manufacturer_contact_email="sec@acme.eu",
+            manufacturer_contact_email="sec@example.com",
             product_name="Prod",
             product_version="1.0",
             coordinator_country_code="US",
@@ -161,7 +161,7 @@ def test_eu_csirt_directory_covers_all_27_member_states() -> None:
 def test_render_customer_advisory_markdown() -> None:
     schedule = compute_article_14_deadlines("CRA-ADV-001", "2026-12-30T08:00:00Z")
     chain = SlaAuditChain("CRA-ADV-001")
-    chain.append("AWARENESS_LOGGED", "2026-12-30T08:00:00Z", "psirt@acme.de", {"source": "cisa_kev"})
+    chain.append("AWARENESS_LOGGED", "2026-12-30T08:00:00Z", "psirt@example.com", {"source": "cisa_kev"})
     matches = [
         KevMatch(
             cve_id="CVE-2024-3094",
@@ -178,7 +178,7 @@ def test_render_customer_advisory_markdown() -> None:
     packet = build_srp_dossier(
         stage=SrpStage.NOTIFICATION_72H,
         manufacturer_name="Acme Embedded GmbH",
-        manufacturer_contact_email="security@acme-embedded.de",
+        manufacturer_contact_email="security@example.com",
         product_name="Acme Gateway Pro",
         product_version="2.4.1",
         coordinator_country_code="BE",
